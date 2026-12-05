@@ -5,7 +5,7 @@
 <p align="center"><strong>Architecture diagrams that stay on your device.</strong><br>
 Cloud icons, templates, animation and presenting, in your browser. Free, private, and offline.</p>
 
-<p align="center"><a href="https://draw.guptasahil.in">Open the app</a> · <a href="public/guide/index.html">Guide</a> · <a href="CHANGELOG.md">What's new</a></p>
+<p align="center"><a href="https://draw.promptuary.in">Open the app</a> · <a href="public/guide/index.html">Guide</a> · <a href="CHANGELOG.md">What's new</a></p>
 
 Part of [Promptuary](https://promptuary.in), the unified hub for AI skills, knowledge, and dev tools.
 

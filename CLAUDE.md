@@ -107,7 +107,7 @@ src/
 
 **Name:** the app is Promptuary Draw, one of the Promptuary tools (formerly Forgeboard). Internal identifiers keep the old name so saved data survives: localStorage and IndexedDB keys (`forgeboard-*`), the service worker cache names, the `--fb-*` tokens, the `forgeboard` export id, and file format markers. New files save as `.pdraw` and `.pdraw-library`; `.forgeboard` files still open.
 
-**Static export** (`next.config.ts`: `output: "export"`, `trailingSlash: true`) deploys to GitHub Pages at `draw.guptasahil.in` via `.github/workflows/deploy.yml`.
+**Static export** (`next.config.ts`: `output: "export"`, `trailingSlash: true`) deploys to GitHub Pages at `draw.promptuary.in` via `.github/workflows/deploy.yml`.
 
 **Font assets:** the engine loads its canvas fonts from `public/fonts/`. After a package upgrade:
 
