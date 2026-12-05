@@ -1,0 +1,2 @@
+.overlay { position: fixed; z-index: 3; pointer-events: none; display: none; }
+.overlay[data-active] { display: block; }

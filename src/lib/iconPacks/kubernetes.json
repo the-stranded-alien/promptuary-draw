@@ -1,0 +1,289 @@
+[
+ {
+  "id": "k8s:pod",
+  "name": "Pod",
+  "src": "/icon-packs/kubernetes/pod.svg",
+  "category": "Resources",
+  "keywords": "kubernetes k8s pod pod"
+ },
+ {
+  "id": "k8s:deploy",
+  "name": "Deployment",
+  "src": "/icon-packs/kubernetes/deploy.svg",
+  "category": "Resources",
+  "keywords": "kubernetes k8s deploy deployment"
+ },
+ {
+  "id": "k8s:rs",
+  "name": "ReplicaSet",
+  "src": "/icon-packs/kubernetes/rs.svg",
+  "category": "Resources",
+  "keywords": "kubernetes k8s rs replicaset"
+ },
+ {
+  "id": "k8s:sts",
+  "name": "StatefulSet",
+  "src": "/icon-packs/kubernetes/sts.svg",
+  "category": "Resources",
+  "keywords": "kubernetes k8s sts statefulset"
+ },
+ {
+  "id": "k8s:ds",
+  "name": "DaemonSet",
+  "src": "/icon-packs/kubernetes/ds.svg",
+  "category": "Resources",
+  "keywords": "kubernetes k8s ds daemonset"
+ },
+ {
+  "id": "k8s:job",
+  "name": "Job",
+  "src": "/icon-packs/kubernetes/job.svg",
+  "category": "Resources",
+  "keywords": "kubernetes k8s job job"
+ },
+ {
+  "id": "k8s:cronjob",
+  "name": "CronJob",
+  "src": "/icon-packs/kubernetes/cronjob.svg",
+  "category": "Resources",
+  "keywords": "kubernetes k8s cronjob cronjob"
+ },
+ {
+  "id": "k8s:svc",
+  "name": "Service",
+  "src": "/icon-packs/kubernetes/svc.svg",
+  "category": "Resources",
+  "keywords": "kubernetes k8s svc service"
+ },
+ {
+  "id": "k8s:ing",
+  "name": "Ingress",
+  "src": "/icon-packs/kubernetes/ing.svg",
+  "category": "Resources",
+  "keywords": "kubernetes k8s ing ingress"
+ },
+ {
+  "id": "k8s:ep",
+  "name": "Endpoints",
+  "src": "/icon-packs/kubernetes/ep.svg",
+  "category": "Resources",
+  "keywords": "kubernetes k8s ep endpoints"
+ },
+ {
+  "id": "k8s:netpol",
+  "name": "NetworkPolicy",
+  "src": "/icon-packs/kubernetes/netpol.svg",
+  "category": "Resources",
+  "keywords": "kubernetes k8s netpol networkpolicy"
+ },
+ {
+  "id": "k8s:cm",
+  "name": "ConfigMap",
+  "src": "/icon-packs/kubernetes/cm.svg",
+  "category": "Resources",
+  "keywords": "kubernetes k8s cm configmap"
+ },
+ {
+  "id": "k8s:secret",
+  "name": "Secret",
+  "src": "/icon-packs/kubernetes/secret.svg",
+  "category": "Resources",
+  "keywords": "kubernetes k8s secret secret"
+ },
+ {
+  "id": "k8s:pv",
+  "name": "PersistentVolume",
+  "src": "/icon-packs/kubernetes/pv.svg",
+  "category": "Resources",
+  "keywords": "kubernetes k8s pv persistentvolume"
+ },
+ {
+  "id": "k8s:pvc",
+  "name": "PersistentVolumeClaim",
+  "src": "/icon-packs/kubernetes/pvc.svg",
+  "category": "Resources",
+  "keywords": "kubernetes k8s pvc persistentvolumeclaim"
+ },
+ {
+  "id": "k8s:sc",
+  "name": "StorageClass",
+  "src": "/icon-packs/kubernetes/sc.svg",
+  "category": "Resources",
+  "keywords": "kubernetes k8s sc storageclass"
+ },
+ {
+  "id": "k8s:vol",
+  "name": "Volume",
+  "src": "/icon-packs/kubernetes/vol.svg",
+  "category": "Resources",
+  "keywords": "kubernetes k8s vol volume"
+ },
+ {
+  "id": "k8s:ns",
+  "name": "Namespace",
+  "src": "/icon-packs/kubernetes/ns.svg",
+  "category": "Resources",
+  "keywords": "kubernetes k8s ns namespace"
+ },
+ {
+  "id": "k8s:hpa",
+  "name": "HorizontalPodAutoscaler",
+  "src": "/icon-packs/kubernetes/hpa.svg",
+  "category": "Resources",
+  "keywords": "kubernetes k8s hpa horizontalpodautoscaler"
+ },
+ {
+  "id": "k8s:vpa",
+  "name": "VerticalPodAutoscaler",
+  "src": "/icon-packs/kubernetes/vpa.svg",
+  "category": "Resources",
+  "keywords": "kubernetes k8s vpa verticalpodautoscaler"
+ },
+ {
+  "id": "k8s:quota",
+  "name": "ResourceQuota",
+  "src": "/icon-packs/kubernetes/quota.svg",
+  "category": "Resources",
+  "keywords": "kubernetes k8s quota resourcequota"
+ },
+ {
+  "id": "k8s:limits",
+  "name": "LimitRange",
+  "src": "/icon-packs/kubernetes/limits.svg",
+  "category": "Resources",
+  "keywords": "kubernetes k8s limits limitrange"
+ },
+ {
+  "id": "k8s:sa",
+  "name": "ServiceAccount",
+  "src": "/icon-packs/kubernetes/sa.svg",
+  "category": "Resources",
+  "keywords": "kubernetes k8s sa serviceaccount"
+ },
+ {
+  "id": "k8s:role",
+  "name": "Role",
+  "src": "/icon-packs/kubernetes/role.svg",
+  "category": "Resources",
+  "keywords": "kubernetes k8s role role"
+ },
+ {
+  "id": "k8s:c-role",
+  "name": "ClusterRole",
+  "src": "/icon-packs/kubernetes/c-role.svg",
+  "category": "Resources",
+  "keywords": "kubernetes k8s c-role clusterrole"
+ },
+ {
+  "id": "k8s:rb",
+  "name": "RoleBinding",
+  "src": "/icon-packs/kubernetes/rb.svg",
+  "category": "Resources",
+  "keywords": "kubernetes k8s rb rolebinding"
+ },
+ {
+  "id": "k8s:crb",
+  "name": "ClusterRoleBinding",
+  "src": "/icon-packs/kubernetes/crb.svg",
+  "category": "Resources",
+  "keywords": "kubernetes k8s crb clusterrolebinding"
+ },
+ {
+  "id": "k8s:crd",
+  "name": "CustomResourceDefinition",
+  "src": "/icon-packs/kubernetes/crd.svg",
+  "category": "Resources",
+  "keywords": "kubernetes k8s crd customresourcedefinition"
+ },
+ {
+  "id": "k8s:psp",
+  "name": "PodSecurityPolicy",
+  "src": "/icon-packs/kubernetes/psp.svg",
+  "category": "Resources",
+  "keywords": "kubernetes k8s psp podsecuritypolicy"
+ },
+ {
+  "id": "k8s:user",
+  "name": "User",
+  "src": "/icon-packs/kubernetes/user.svg",
+  "category": "Resources",
+  "keywords": "kubernetes k8s user user"
+ },
+ {
+  "id": "k8s:group",
+  "name": "Group",
+  "src": "/icon-packs/kubernetes/group.svg",
+  "category": "Resources",
+  "keywords": "kubernetes k8s group group"
+ },
+ {
+  "id": "k8s:control-api",
+  "name": "API server",
+  "src": "/icon-packs/kubernetes/control-api.svg",
+  "category": "Control plane",
+  "keywords": "kubernetes k8s api api server"
+ },
+ {
+  "id": "k8s:control-c-c-m",
+  "name": "Cloud controller manager",
+  "src": "/icon-packs/kubernetes/control-c-c-m.svg",
+  "category": "Control plane",
+  "keywords": "kubernetes k8s c-c-m cloud controller manager"
+ },
+ {
+  "id": "k8s:control-c-m",
+  "name": "Controller manager",
+  "src": "/icon-packs/kubernetes/control-c-m.svg",
+  "category": "Control plane",
+  "keywords": "kubernetes k8s c-m controller manager"
+ },
+ {
+  "id": "k8s:control-k-proxy",
+  "name": "kube-proxy",
+  "src": "/icon-packs/kubernetes/control-k-proxy.svg",
+  "category": "Control plane",
+  "keywords": "kubernetes k8s k-proxy kube-proxy"
+ },
+ {
+  "id": "k8s:control-kubelet",
+  "name": "kubelet",
+  "src": "/icon-packs/kubernetes/control-kubelet.svg",
+  "category": "Control plane",
+  "keywords": "kubernetes k8s kubelet kubelet"
+ },
+ {
+  "id": "k8s:control-sched",
+  "name": "Scheduler",
+  "src": "/icon-packs/kubernetes/control-sched.svg",
+  "category": "Control plane",
+  "keywords": "kubernetes k8s sched scheduler"
+ },
+ {
+  "id": "k8s:infrastructure-control-plane",
+  "name": "Control plane",
+  "src": "/icon-packs/kubernetes/infrastructure-control-plane.svg",
+  "category": "Infrastructure",
+  "keywords": "kubernetes k8s control-plane control plane"
+ },
+ {
+  "id": "k8s:infrastructure-node",
+  "name": "Node",
+  "src": "/icon-packs/kubernetes/infrastructure-node.svg",
+  "category": "Infrastructure",
+  "keywords": "kubernetes k8s node node"
+ },
+ {
+  "id": "k8s:infrastructure-etcd",
+  "name": "etcd",
+  "src": "/icon-packs/kubernetes/infrastructure-etcd.svg",
+  "category": "Infrastructure",
+  "keywords": "kubernetes k8s etcd etcd"
+ },
+ {
+  "id": "k8s:infrastructure-ca",
+  "name": "Certificate authority",
+  "src": "/icon-packs/kubernetes/infrastructure-ca.svg",
+  "category": "Infrastructure",
+  "keywords": "kubernetes k8s ca certificate authority"
+ }
+]

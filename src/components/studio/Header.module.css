@@ -1,0 +1,101 @@
+.header {
+  height: var(--fb-header-h);
+  flex: none;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 0 8px 0 8px;
+  background: var(--fb-surface);
+  border-bottom: 1px solid var(--fb-border);
+  position: relative; z-index: 5;
+}
+/* The prism line: the brand's one gradient moment on this screen. */
+.header::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 2px;
+  background: var(--fb-prism);
+}
+.left, .right { min-width: 0; display: flex; align-items: center; gap: 4px; }
+.left { flex: 1; }
+.right { flex: none; gap: 6px; }
+
+/* Lock-up: mark + Promptuary (700, -0.03em, text-1) + product name (500, text-3). */
+.brand { display: flex; align-items: center; gap: 8px; padding: 0 4px 0 6px; font-family: var(--fb-display); font-weight: 700; font-size: 15px; letter-spacing: -.03em; color: var(--fb-text); }
+.brand img { flex: none; display: block; }
+.product { font-weight: 500; color: var(--fb-text-3); letter-spacing: -.02em; }
+.slash { color: var(--fb-border-strong); font-size: 18px; font-weight: 300; padding: 0 2px; }
+
+.boardTrigger {
+  min-width: 0; max-width: 320px; height: 30px;
+  display: inline-flex; align-items: center; gap: 4px; padding: 0 8px;
+  color: var(--fb-text); background: transparent; border: 0; border-radius: var(--fb-radius-sm);
+  font-weight: 600; letter-spacing: -.01em; cursor: pointer;
+}
+.boardTrigger:hover, .boardTrigger[data-state="open"] { background: var(--fb-hover); }
+.boardTrigger svg { flex: none; color: var(--fb-text-3); }
+.boardName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.boardList { max-height: 280px; overflow: auto; }
+
+.titleInput {
+  width: 240px; height: 30px; padding: 0 8px;
+  background: var(--fb-surface); border: 1px solid var(--fb-accent); border-radius: var(--fb-radius-sm);
+  font-weight: 500; outline: none; box-shadow: var(--fb-focus);
+}
+
+.save {
+  display: inline-flex; align-items: center; gap: 4px; margin-left: 6px;
+  color: var(--fb-text-3); font-size: 12px; white-space: nowrap;
+}
+.save[data-kind="error"] { color: var(--fb-danger); }
+
+.withIcon { display: inline-flex; align-items: center; gap: 8px; }
+.withIcon svg { color: var(--fb-text-3); }
+
+.swatch { width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--fb-border-strong); }
+.swatch[data-selected] { box-shadow: 0 0 0 2px var(--fb-surface), 0 0 0 3.5px var(--fb-accent); }
+
+@media (max-width: 1100px) {
+  .commandTrigger span, .commandTrigger kbd { display: none; }
+  .commandTrigger { padding: 0 8px; }
+}
+@media (max-width: 900px) {
+  .save, .slash, .brand span { display: none; }
+  .right > [role="radiogroup"] span { font-size: 11px; }
+}
+@media (max-width: 640px) {
+  .right > [role="radiogroup"], .themeToggle, .collapsible { display: none; }
+  /* Keep the trigger's name for assistive tech when its label is hidden. */
+  .triggerText { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .right { gap: 2px; }
+}
+
+.commandTrigger {
+  height: var(--fb-control-h-sm); min-width: 0;
+  display: inline-flex; align-items: center; gap: 8px; padding: 0 6px 0 10px; margin-right: 4px;
+  color: var(--fb-text-3); background: var(--fb-surface-2);
+  border: 1px solid var(--fb-border); border-radius: var(--fb-radius-sm);
+  font-size: 12.5px; cursor: pointer;
+  transition: border-color var(--fb-fast), color var(--fb-fast), background-color var(--fb-fast);
+}
+.commandTrigger span { width: 150px; text-align: left; }
+.commandTrigger:hover { color: var(--fb-text); border-color: var(--fb-accent-ring); background: var(--fb-surface); }
+.commandTrigger kbd {
+  font: 600 10.5px/1 var(--fb-font); padding: 3px 5px; color: var(--fb-text-3);
+  background: var(--fb-surface); border: 1px solid var(--fb-border); border-radius: 3px;
+}
+
+.themeGrid { display: grid; grid-template-columns: 1fr 1fr; }
+.themeSwatch { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid; flex: none; }
+.themeName { display: inline-flex; align-items: center; gap: 4px; }
+.themeName svg { color: var(--fb-accent-text); }
+
+.accentRow { display: flex; gap: 8px; padding: 6px 10px 8px; }
+.accentDot {
+  width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12);
+  transition: transform var(--fb-fast) var(--fb-ease);
+}
+.accentDot:hover { transform: scale(1.12); }
+.accentDot[aria-checked="true"] { box-shadow: 0 0 0 2px var(--fb-surface), 0 0 0 4px var(--fb-text); }
+.accentDot[data-custom] { outline: 1.5px dashed var(--fb-border-strong); outline-offset: 2px; }
+.saveAgo { color: var(--fb-text-3); opacity: .85; }
+.saveAgo::before { content: "·"; margin: 0 4px; }
+.swatch[data-pattern="dots"] { background: radial-gradient(circle, #9aa1ad 1px, transparent 1.3px) 0 0 / 5px 5px, #fff; }
+.swatch[data-pattern="blueprint"] { background: linear-gradient(#b7cdee 1px, transparent 1px) 0 0 / 5px 5px, linear-gradient(90deg, #b7cdee 1px, transparent 1px) 0 0 / 5px 5px, #eef4fd; }

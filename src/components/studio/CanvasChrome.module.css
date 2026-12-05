@@ -1,0 +1,10 @@
+.hud { position: absolute; z-index: 4; right: 16px; bottom: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
+.bar, .minimap { pointer-events: auto; background: var(--fb-surface); border: 1px solid var(--fb-border); border-radius: var(--fb-radius-lg); box-shadow: var(--fb-shadow-md); }
+.bar { display: flex; gap: 2px; padding: 3px; }
+.button { width: 32px; height: 32px; display: grid; place-items: center; color: var(--fb-text-2); background: transparent; border: 0; border-radius: var(--fb-radius-md); cursor: pointer; }
+.button:hover { color: var(--fb-text); background: var(--fb-hover); }
+.button[aria-pressed="true"] { color: var(--fb-accent-text); background: var(--fb-accent-soft); }
+.minimap { --map-shape: var(--fb-text-3); --map-view: var(--fb-accent); cursor: crosshair; animation: rise var(--fb-medium) var(--fb-ease-out); }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+[data-presenting] .hud { display: none; }
+@media (max-width: 720px) { .hud { display: none; } }

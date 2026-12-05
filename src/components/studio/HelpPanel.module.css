@@ -1,0 +1,19 @@
+.search { display: flex; align-items: center; gap: 8px; height: var(--fb-control-h-sm, 30px); padding: 0 10px; color: var(--fb-text-3); background: var(--fb-surface-2); border: 1px solid var(--fb-border); border-radius: var(--fb-radius-sm); }
+.search:focus-within { border-color: var(--fb-accent); box-shadow: var(--fb-focus); }
+.search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--fb-text); font: inherit; font-size: 13px; }
+.topic { border-top: 1px solid var(--fb-border); padding-top: 8px; }
+.topic summary { display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--fb-text); font: 600 13px var(--fb-display, var(--fb-font)); list-style: none; }
+.topic summary::-webkit-details-marker { display: none; }
+.topic summary::before { content: ""; width: 6px; height: 6px; border-right: 1.5px solid var(--fb-text-3); border-bottom: 1.5px solid var(--fb-text-3); transform: rotate(-45deg); transition: transform var(--fb-dur-fast, 120ms) var(--fb-ease-out, ease-out); }
+.topic[open] > summary::before { transform: rotate(45deg); }
+.topic summary:focus-visible { outline: none; box-shadow: var(--fb-focus); border-radius: 4px; }
+.list { margin: 8px 0 4px; padding-left: 18px; color: var(--fb-text-2); font-size: 12.5px; line-height: 1.5; display: flex; flex-direction: column; gap: 4px; }
+.keys { display: flex; flex-direction: column; gap: 3px; margin-top: 8px; }
+.group { color: var(--fb-text-3); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.key { display: flex; justify-content: space-between; gap: 8px; color: var(--fb-text-2); font-size: 12.5px; }
+.key kbd { color: var(--fb-text); font: 500 11px var(--fb-mono); white-space: nowrap; }
+.release h3 { display: flex; align-items: baseline; gap: 8px; margin: 10px 0 0; color: var(--fb-text); font: 600 12.5px var(--fb-mono); }
+.release h3 span { color: var(--fb-text-3); font-weight: 400; }
+.empty { margin: 0; color: var(--fb-text-3); font-size: 12px; }
+.link { align-self: flex-start; padding: 0; border: 0; background: none; color: var(--fb-accent-text, var(--fb-accent)); font: inherit; font-size: 12px; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.links { display: flex; flex-wrap: wrap; gap: 16px; }

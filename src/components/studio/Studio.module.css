@@ -1,0 +1,48 @@
+.app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; background: var(--fb-bg); }
+.body { position: relative; min-height: 0; flex: 1; display: flex; }
+.canvas { position: relative; min-width: 0; flex: 1; }
+.canvas[data-drag-over]::after {
+  content: ""; position: absolute; inset: 6px; z-index: 3; pointer-events: none;
+  border: 2px dashed color-mix(in srgb, var(--fb-accent) 60%, transparent); border-radius: var(--fb-radius-md);
+}
+
+/* Presenting: only the canvas remains. */
+.app[data-presenting] > header,
+.app[data-presenting] .body > :not(.canvas) { display: none; }
+
+/* Backdrop patterns: drawn behind a transparent canvas and kept in step with pan and zoom. */
+.canvas[data-pattern] { background-color: var(--fb-canvas); }
+.canvas[data-pattern="dots"] {
+  background-image: radial-gradient(circle, var(--fb-canvas-ink) 1.1px, transparent 1.4px);
+  background-size: var(--backdrop-size, 24px) var(--backdrop-size, 24px);
+  background-position: var(--backdrop-x, 0) var(--backdrop-y, 0);
+}
+.canvas[data-pattern="blueprint"] {
+  --fb-canvas: #eef4fd;
+  --fb-canvas-ink: #d3e1f6;
+  --fb-canvas-ink-strong: #b7cdee;
+  background-image:
+    linear-gradient(var(--fb-canvas-ink-strong) 1px, transparent 1px),
+    linear-gradient(90deg, var(--fb-canvas-ink-strong) 1px, transparent 1px),
+    linear-gradient(var(--fb-canvas-ink) 1px, transparent 1px),
+    linear-gradient(90deg, var(--fb-canvas-ink) 1px, transparent 1px);
+  background-size:
+    calc(var(--backdrop-size, 24px) * 5) calc(var(--backdrop-size, 24px) * 5),
+    calc(var(--backdrop-size, 24px) * 5) calc(var(--backdrop-size, 24px) * 5),
+    var(--backdrop-size, 24px) var(--backdrop-size, 24px),
+    var(--backdrop-size, 24px) var(--backdrop-size, 24px);
+  background-position: var(--backdrop-x, 0) var(--backdrop-y, 0);
+}
+:global([data-base="dark"]) .canvas[data-pattern="blueprint"] { --fb-canvas: #0c1626; --fb-canvas-ink: #15243a; --fb-canvas-ink-strong: #1f3452; }
+
+/* Library resize handle: a thin hit area over the panel's border. */
+.resize { position: relative; z-index: 4; flex: none; width: 6px; margin: 0 -3px; cursor: col-resize; touch-action: none; }
+.resize::after { content: ""; position: absolute; inset: 0 2px; border-radius: 2px; transition: background .12s; }
+.resize:hover::after, .resize:focus-visible::after { background: var(--fb-accent); }
+.resize:focus-visible { outline: none; }
+
+/* Focus mode: only the canvas and an exit button. */
+.app[data-focus] > header, .app[data-focus] .body > :not(.canvas) { display: none; }
+.exitFocus { position: absolute; z-index: 6; top: 12px; right: 12px; }
+
+@media (max-width: 720px), (max-width: 1100px) and (pointer: coarse) { .resize { display: none; } }

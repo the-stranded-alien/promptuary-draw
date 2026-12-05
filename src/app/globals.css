@@ -1,0 +1,351 @@
+/* Promptuary Draw tokens, reset, and canvas-engine theme mapping.
+   Built on the Promptuary design system (src/styles/promptuary.css, copied from
+   the Promptuary root brand/). The --fb-* names are kept so saved themes and
+   component styles keep working; their values come from the brand.
+   Themes, accents, corners, density, contrast and motion are set on <html> by
+   useSettings: data-theme, data-base, data-accent, data-facet, .dark,
+   .high-contrast. Component styles live in CSS modules and use --fb-* only. */
+
+@import "../styles/promptuary.css";
+
+:root {
+  --fb-font: var(--font-inter), "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fb-display: var(--font-inter), "Inter Display", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --fb-mono: var(--font-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Light (Promptuary light: neutrals are slightly violet, never pure grey) */
+  --fb-bg: #f4f3fa;
+  --fb-surface: #ffffff;
+  --fb-surface-2: #f8f7fd;
+  --fb-hover: #efedf8;
+  --fb-border: #e3e1f0;
+  --fb-border-strong: #c9c5de;
+  --fb-text: #13111f;
+  --fb-text-2: #35315a;
+  --fb-text-3: #57537a;
+  --fb-danger: #c42b2e;
+  --fb-warn: #8a5300;
+  /* Provider brand marks, used only as small identifying dots. */
+  --fb-provider-aws: #ff9900;
+  --fb-provider-gcp: #4285f4;
+  --fb-provider-azure: #0078d4;
+  --fb-on-accent: #ffffff;
+  /* Elevation (violet-tinted, never black): 1 = resting controls, 2 = floating panels, 3 = menus and dialogs. */
+  --fb-shadow-sm: 0 1px 2px rgba(30, 20, 80, .06), 0 0 0 1px rgba(30, 20, 80, .03);
+  --fb-shadow-md: 0 6px 18px -6px rgba(30, 20, 80, .14), 0 2px 4px rgba(30, 20, 80, .05);
+  --fb-shadow-lg: 0 18px 44px -12px rgba(30, 20, 80, .22), 0 4px 12px rgba(30, 20, 80, .07);
+  --fb-success: #0b7560;
+  --fb-info: #581cf9;
+
+  /* Type scale (app UI: 13–14px body) */
+  --fb-fs-xs: 11px;
+  --fb-fs-sm: 12px;
+  --fb-fs-md: 13px;
+  --fb-fs-lg: 15px;
+  --fb-fs-xl: 20px;
+  /* Spacing (4 px grid) */
+  --fb-space-1: 4px;
+  --fb-space-2: 8px;
+  --fb-space-3: 12px;
+  --fb-space-4: 16px;
+  --fb-space-5: 20px;
+  --fb-space-6: 24px;
+
+  /* Canvas backdrop patterns (shown when a pattern is chosen in View) */
+  --fb-canvas: #ffffff;
+  --fb-canvas-ink: #d9d5ea;
+  --fb-canvas-ink-strong: #bcb7d3;
+
+  /* Accent: Draw's facet is magenta (Create). Light fills take white text. */
+  --fb-accent: #d41a75;
+  --fb-accent-2: #581cf9;
+
+  /* Corners (brand radii by default) and density (comfortable) */
+  --fb-radius-sm: 6px;
+  --fb-radius-md: 8px;
+  --fb-radius-lg: 12px;
+  --fb-radius-xl: 18px;
+  --fb-header-h: 52px;
+  --fb-control-h: 32px;
+  --fb-control-h-sm: 28px;
+  --fb-tile-h: 78px;
+  --fb-library-w: 328px;
+
+  /* Motion (brand): feedback 120–200ms, entrances ≤ 320ms, things settle into place */
+  --fb-ease: cubic-bezier(.65, 0, .35, 1);
+  --fb-ease-out: cubic-bezier(.22, 1, .36, 1);
+  --fb-ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --fb-fast: 120ms;
+  --fb-medium: 200ms;
+  --fb-slow: 320ms;
+
+  /* Derived */
+  --fb-prism: var(--pr-prism);
+  --fb-accent-gradient: linear-gradient(135deg, var(--fb-accent) 0%, var(--fb-accent-2) 100%);
+  --fb-accent-soft: color-mix(in srgb, var(--fb-accent) 9%, var(--fb-surface));
+  --fb-accent-hover: color-mix(in srgb, var(--fb-accent) 86%, #000);
+  --fb-accent-text: color-mix(in srgb, var(--fb-accent) 88%, #000);
+  --fb-accent-ring: color-mix(in srgb, var(--fb-accent) 45%, transparent);
+  --fb-danger-soft: color-mix(in srgb, var(--fb-danger) 10%, var(--fb-surface));
+  --fb-success-soft: color-mix(in srgb, var(--fb-success) 12%, var(--fb-surface));
+  --fb-warn-soft: color-mix(in srgb, var(--fb-warn) 12%, var(--fb-surface));
+  --fb-info-soft: color-mix(in srgb, var(--fb-info) 10%, var(--fb-surface));
+  --fb-focus: 0 0 0 2px var(--fb-surface), 0 0 0 4px var(--fb-accent-ring);
+
+  /* IconPark slots follow the app accent (also custom accents) */
+  --ip-stroke: currentColor;
+  --ip-tone: var(--fb-accent);
+  --ip-mc-fill: var(--fb-accent);
+  --ip-mc-stroke: color-mix(in srgb, var(--fb-accent) 45%, #14102a);
+  --ip-mc-inner-stroke: #fff;
+  --ip-mc-inner-fill: var(--pr-amber);
+  --ip-on-fill: var(--fb-surface);
+
+  color-scheme: light;
+}
+
+/* ── Optional light themes (brand: each overrides the full set and passes AA) ── */
+
+[data-theme="paper"] {
+  --fb-bg: #f2ede3;
+  --fb-surface: #fffdf8;
+  --fb-surface-2: #f8f3ea;
+  --fb-hover: #efe8db;
+  --fb-border: #e4dbc9;
+  --fb-border-strong: #d0c3ab;
+  --fb-text: #1d1812;
+  --fb-text-2: #4d4438;
+  --fb-text-3: #736959;
+}
+
+[data-theme="arctic"] {
+  --fb-bg: #e9eef5;
+  --fb-surface: #fbfcfe;
+  --fb-surface-2: #f1f5fa;
+  --fb-hover: #e4ebf4;
+  --fb-border: #d8e1ec;
+  --fb-border-strong: #bfcbdb;
+  --fb-text: #0d1726;
+  --fb-text-2: #3b4a60;
+  --fb-text-3: #5d6b83;
+}
+
+/* ── Dark (Promptuary dark) and optional dark themes ─────────────────────── */
+
+[data-base="dark"] {
+  --fb-bg: #0e0c1a;
+  --fb-surface: #16142a;
+  --fb-surface-2: #1e1b36;
+  --fb-hover: #262243;
+  --fb-border: #2b2748;
+  --fb-border-strong: #3e3966;
+  --fb-text: #f3f1ff;
+  --fb-text-2: #cac6e6;
+  --fb-text-3: #a6a1c9;
+  --fb-danger: #ff7d7f;
+  --fb-warn: #feaa02;
+  --fb-on-accent: #13111f;
+  --fb-shadow-sm: 0 1px 2px rgba(0, 0, 0, .4), 0 0 0 1px rgba(255, 255, 255, .03);
+  --fb-shadow-md: 0 8px 22px -8px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .04);
+  --fb-shadow-lg: 0 22px 50px -14px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .05);
+  --fb-success: #3dd6b3;
+  --fb-info: #9d7bff;
+  --fb-canvas: #121024;
+  --fb-canvas-ink: #2a2645;
+  --fb-canvas-ink-strong: #3a3560;
+  --fb-accent: #ff6bb0;
+  --fb-accent-2: #9d7bff;
+  --fb-accent-soft: color-mix(in srgb, var(--fb-accent) 16%, var(--fb-surface));
+  --fb-accent-hover: color-mix(in srgb, var(--fb-accent) 85%, #fff);
+  --fb-accent-text: var(--fb-accent);
+  --ip-mc-stroke: color-mix(in srgb, var(--fb-accent) 35%, #fff);
+  --ip-mc-inner-stroke: #15112b;
+  --ip-tone-opacity: .4;
+  color-scheme: dark;
+}
+
+[data-theme="midnight"] {
+  --fb-bg: #060a14;
+  --fb-surface: #0d1322;
+  --fb-surface-2: #121a2d;
+  --fb-hover: #19233b;
+  --fb-border: #1f2a43;
+  --fb-border-strong: #2f3d5e;
+  --fb-text: #e9eef9;
+  --fb-text-2: #adb9d2;
+  --fb-text-3: #8290ae;
+}
+
+[data-theme="carbon"] {
+  --fb-bg: #000000;
+  --fb-surface: #0a0a0a;
+  --fb-surface-2: #111111;
+  --fb-hover: #1b1b1b;
+  --fb-border: #262626;
+  --fb-border-strong: #3d3d3d;
+  --fb-text: #fafafa;
+  --fb-text-2: #cfcfcf;
+  --fb-text-3: #a0a0a0;
+}
+
+/* ── Accents: the five Promptuary facets. Light base uses each facet's text-safe
+      ink as the fill (white text, AA); dark base uses the bright ink (dark text). ── */
+
+[data-accent="magenta"] { --fb-accent: #d41a75; --fb-accent-2: #581cf9; }
+[data-accent="violet"] { --fb-accent: #581cf9; --fb-accent-2: #d41a75; }
+[data-accent="coral"] { --fb-accent: #c42b2e; --fb-accent-2: #8a5300; }
+[data-accent="amber"] { --fb-accent: #8a5300; --fb-accent-2: #c42b2e; }
+[data-accent="teal"] { --fb-accent: #0b7560; --fb-accent-2: #581cf9; }
+
+[data-base="dark"][data-accent="magenta"] { --fb-accent: #ff6bb0; --fb-accent-2: #9d7bff; }
+[data-base="dark"][data-accent="violet"] { --fb-accent: #9d7bff; --fb-accent-2: #ff6bb0; }
+[data-base="dark"][data-accent="coral"] { --fb-accent: #ff7d7f; --fb-accent-2: #feaa02; }
+[data-base="dark"][data-accent="amber"] { --fb-accent: #feaa02; --fb-accent-2: #ff7d7f; }
+[data-base="dark"][data-accent="teal"] { --fb-accent: #3dd6b3; --fb-accent-2: #9d7bff; }
+
+/* ── High contrast: an independent switch over any theme (brand base set) ── */
+
+.high-contrast {
+  --fb-text-3: var(--fb-text-2);
+  --fb-border: var(--fb-border-strong);
+  --fb-prism: var(--fb-accent);
+  --fb-accent-gradient: var(--fb-accent);
+}
+.high-contrast:not([data-base="dark"]) { --fb-border-strong: #6e6994; --fb-text-2: #221f40; }
+.high-contrast[data-base="dark"] { --fb-border-strong: #8d88b6; --fb-text-2: #e6e3fa; }
+
+/* ── Corners, density, motion ─────────────────────────────────────────────── */
+
+[data-corners="sharp"] { --fb-radius-sm: 3px; --fb-radius-md: 5px; --fb-radius-lg: 8px; --fb-radius-xl: 10px; }
+
+[data-density="compact"] {
+  --fb-header-h: 44px;
+  --fb-control-h: 28px;
+  --fb-control-h-sm: 24px;
+  --fb-tile-h: 66px;
+  --fb-library-w: 296px;
+}
+
+[data-motion="reduce"] *, [data-motion="reduce"] *::before, [data-motion="reduce"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--fb-bg);
+  color: var(--fb-text);
+  font-family: var(--fb-font);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible:not(.excalidraw, .excalidraw *) { outline: none; box-shadow: var(--fb-focus); }
+
+/* ── Canvas engine: one accent, Promptuary Draw fonts, engine chrome hidden ───── */
+
+/* Doubled class: our overrides must beat the engine stylesheet, which loads later. */
+.excalidraw.excalidraw,
+.excalidraw.excalidraw.theme--dark {
+  --ui-font: var(--fb-font);
+  --color-primary: var(--fb-accent);
+  --color-primary-darker: var(--fb-accent-hover);
+  --color-primary-darkest: var(--fb-accent-text);
+  --color-primary-hover: var(--fb-accent-hover);
+  --color-primary-light: var(--fb-accent-soft);
+  --color-primary-light-darker: color-mix(in srgb, var(--fb-accent) 22%, var(--fb-surface));
+  --color-brand-hover: var(--fb-accent-hover);
+  --color-brand-active: var(--fb-accent-text);
+  --focus-highlight-color: color-mix(in srgb, var(--fb-accent) 40%, transparent);
+  --select-highlight-color: var(--fb-accent);
+  --border-radius-md: var(--fb-radius-sm);
+  --border-radius-lg: var(--fb-radius-md);
+  --island-border-color: var(--fb-border);
+  --button-gray-1: var(--fb-hover);
+  --button-gray-2: var(--fb-border);
+  --island-bg-color: var(--fb-surface);
+  --default-bg-color: var(--fb-surface);
+  --shadow-island: var(--fb-shadow-md);
+  --color-surface-primary-container: var(--fb-accent-soft);
+  --color-on-primary-container: var(--fb-accent-text);
+  --color-surface-high: var(--fb-hover);
+  --color-surface-mid: var(--fb-surface-2);
+  --color-surface-low: var(--fb-hover);
+  --color-surface-lowest: var(--fb-surface);
+  --color-on-surface: var(--fb-text);
+  --color-border-outline-variant: var(--fb-border);
+  --color-selection: var(--fb-accent);
+}
+
+/* The header replaces the engine's main menu, library trigger, help and branding. */
+.excalidraw .main-menu-trigger,
+.excalidraw .default-sidebar-trigger,
+.excalidraw .help-icon,
+.excalidraw .HelpDialog__header,
+.excalidraw .ExcalidrawLogo,
+.excalidraw .layer-ui__wrapper__footer-center,
+.excalidraw .welcome-screen-decor,
+/* "Mermaid to …" dialog: engine-branded. Mermaid import lives in the board menu. It shares
+   a test id with Web Embed, so it's matched as the second item carrying that id. */
+.excalidraw .dropdown-menu-container [data-testid="toolbar-embeddable"] ~ [data-testid="toolbar-embeddable"] {
+  display: none !important;
+}
+
+/* With the menu trigger hidden, keep the properties panel aligned to the edge. */
+.excalidraw .App-menu_top > .Stack_vertical:first-child { padding-top: 0; }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* Small color chip used in menus and the command palette. */
+.cmd-swatch { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid transparent; flex: none; }
+
+/* Presenting: hide the engine's footer controls, zen-mode exit, and toasts so only the slide shows. */
+[data-presenting] .excalidraw.excalidraw .layer-ui__wrapper__footer,
+[data-presenting] .excalidraw.excalidraw .disable-zen-mode,
+[data-presenting] .excalidraw.excalidraw .Toast { display: none !important; }
+
+/* ── Engine panels restyled to match Promptuary Draw's floating panels ─────────── */
+
+.excalidraw.excalidraw .Island {
+  border: 1px solid var(--fb-border);
+  border-radius: var(--fb-radius-lg);
+  box-shadow: var(--fb-shadow-md);
+}
+.excalidraw.excalidraw .App-toolbar { padding: 4px; }
+.excalidraw.excalidraw .App-toolbar .ToolIcon__icon { border-radius: var(--fb-radius-md); }
+.excalidraw.excalidraw .ToolIcon_type_radio:checked + .ToolIcon__icon,
+.excalidraw.excalidraw .ToolIcon__icon[aria-checked="true"] {
+  background: var(--fb-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--fb-accent-ring);
+}
+.excalidraw.excalidraw .ToolIcon_type_radio:checked + .ToolIcon__icon svg { color: var(--fb-accent-text); }
+/* Properties panel: quiet section labels and comfortable spacing. */
+.excalidraw.excalidraw .App-menu__left { padding: 12px; }
+.excalidraw.excalidraw .App-menu__left fieldset legend,
+.excalidraw.excalidraw .App-menu__left h3 {
+  margin-bottom: 6px;
+  color: var(--fb-text-3);
+  font-size: var(--fb-fs-xs);
+  font-weight: 600;
+  letter-spacing: .02em;
+}
+.excalidraw.excalidraw .App-menu__left .buttonList label,
+.excalidraw.excalidraw .App-menu__left .buttonList button { border-radius: var(--fb-radius-sm); }
+/* Footer zoom and undo groups. */
+.excalidraw.excalidraw .layer-ui__wrapper__footer-left .ToolIcon__icon,
+.excalidraw.excalidraw .zoom-actions,
+.excalidraw.excalidraw .undo-redo-buttons { border-radius: var(--fb-radius-md); }
+.excalidraw.excalidraw .zoom-actions, .excalidraw.excalidraw .undo-redo-buttons { box-shadow: var(--fb-shadow-sm); }
+
+/* With a backdrop pattern the engine's own layers must not paint a background. */
+[data-pattern] .excalidraw.excalidraw,
+[data-pattern] .excalidraw.excalidraw .excalidraw-container { background: transparent; }

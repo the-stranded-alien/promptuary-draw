@@ -1,0 +1,13 @@
+.tip {
+  position: fixed; z-index: 90; pointer-events: none;
+  max-width: 260px; padding: 5px 9px;
+  transform: translate(-50%, -100%);
+  color: var(--fb-surface); background: var(--fb-text);
+  border-radius: var(--fb-radius-sm);
+  box-shadow: var(--fb-shadow-md);
+  font: 500 12px/1.35 var(--fb-font);
+  text-align: center;
+  animation: tip-in var(--fb-fast) var(--fb-ease-out);
+}
+.tip[data-below] { transform: translate(-50%, 0); }
+@keyframes tip-in { from { opacity: 0; } }

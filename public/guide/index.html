@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; script-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Guide · Promptuary Draw</title>
+<meta name="description" content="How to use Promptuary Draw: start a diagram, find icons, animate connectors, present, export, and keep your boards safe.">
+<link rel="icon" href="/promptuary-mark.svg" type="image/svg+xml">
+<style>
+@font-face { font-family: "Inter"; src: url("inter.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root {
+  --bg: #f4f3fa; --surface: #ffffff; --surface-2: #f8f7fd; --border: #e3e1f0;
+  --text: #13111f; --text-2: #35315a; --text-3: #57537a;
+  --accent: #d41a75; --accent-ink: #b8166a; --violet: #581cf9;
+  --prism: linear-gradient(90deg, #581cf9, #eb2c87 30%, #f75153 55%, #feaa02 78%, #21a98d);
+  --radius: 12px; --mono: ui-monospace, "JetBrains Mono", SFMono-Regular, Menlo, monospace;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0e0c1a; --surface: #16142a; --surface-2: #1e1b36; --border: #2c2850; --text: #f3f1ff; --text-2: #cfcbeb; --text-3: #a6a1c9; --accent: #ff6bb0; --accent-ink: #ff6bb0; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text-2); font: 16px/1.6 Inter, system-ui, sans-serif; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: 3px; background: var(--prism); }
+a { color: var(--accent-ink); text-underline-offset: 3px; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 48px 24px 80px; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 48px; }
+header.top { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; }
+header.top img { width: 40px; height: 40px; }
+header.top strong { color: var(--text); font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+header.top span { color: var(--text-3); font-weight: 500; }
+header.top .open { margin-left: auto; padding: 9px 16px; border-radius: 8px; background: var(--accent); color: #fff; font-weight: 600; font-size: 14px; text-decoration: none; }
+@media (prefers-color-scheme: dark) { header.top .open { color: #13111f; } }
+nav { position: sticky; top: 32px; align-self: start; display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+nav a { padding: 6px 10px; border-radius: 6px; color: var(--text-2); text-decoration: none; }
+nav a:hover { background: var(--surface-2); color: var(--text); }
+main h1 { margin: 0 0 8px; color: var(--text); font-size: clamp(30px, 4vw, 40px); line-height: 1.15; letter-spacing: -0.02em; }
+main .lede { margin: 0 0 32px; font-size: 18px; color: var(--text-3); }
+section { margin: 0 0 20px; padding: 24px 28px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+section h2 { margin: 0 0 10px; color: var(--text); font-size: 20px; letter-spacing: -0.01em; }
+section ol, section ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+kbd { padding: 1px 6px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 5px; background: var(--surface-2); color: var(--text); font: 500 13px var(--mono); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+td { padding: 7px 0; border-top: 1px solid var(--border); }
+td:last-child { text-align: right; }
+footer { grid-column: 1 / -1; color: var(--text-3); font-size: 13px; }
+@media (max-width: 760px) { .wrap { grid-template-columns: 1fr; gap: 24px; } nav { position: static; flex-direction: row; flex-wrap: wrap; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <img src="/promptuary-mark.svg" alt="">
+    <div><strong>Promptuary</strong> <span>Draw</span></div>
+    <a class="open" href="/">Open the app</a>
+  </header>
+  <nav aria-label="Guide sections">
+    <a href="#start">Getting started</a>
+    <a href="#library">Icons and templates</a>
+    <a href="#animate">Animation</a>
+    <a href="#present">Presenting</a>
+    <a href="#export">Importing and exporting</a>
+    <a href="#safe">Keeping boards safe</a>
+    <a href="#keys">Shortcuts</a>
+    <a href="#licensing">Licensing</a>
+  </nav>
+  <main>
+    <h1>Guide</h1>
+    <p class="lede">Architecture diagrams that stay on your device. Here is everything you need in five minutes.</p>
+
+    <section id="start">
+      <h2>Getting started</h2>
+      <ol>
+        <li>Open the app. Pick a template from the welcome card, or drag shapes and icons from the library on the left.</li>
+        <li>Select a shape and click a <strong>+</strong> handle to add a connected shape on that side.</li>
+        <li>Press <kbd>⌘</kbd> <kbd>K</kbd> (<kbd>Ctrl</kbd> <kbd>K</kbd> on Windows and Linux) to search every action, board, icon and template.</li>
+        <li>Your work saves in this browser as you go. Nothing is uploaded.</li>
+      </ol>
+    </section>
+
+    <section id="library">
+      <h2>Icons and templates</h2>
+      <ul>
+        <li><strong>Cloud:</strong> every official AWS, Google Cloud and Azure icon. Search by name or abbreviation (S3, AKS, GKE).</li>
+        <li><strong>Icons:</strong> tech logos, Kubernetes, generic concepts, and <em>My icons</em>, where you add your own SVG or PNG files.</li>
+        <li><strong>Templates:</strong> 128 starters for architecture, AI and data, software design, process, planning, security and interviews.</li>
+        <li>Press <kbd>/</kbd> to search all of them at once. Favorites and recent items stay at the top.</li>
+      </ul>
+    </section>
+
+    <section id="animate">
+      <h2>Animation</h2>
+      <ul>
+        <li><strong>Flow:</strong> select one or more arrows and choose <em>Flow</em> for marching dashes, moving dots, a pulse, or particles. Pick the speed, the direction and the colour.</li>
+        <li><strong>Preview:</strong> turn on <em>View → Play animations</em> to see flow while you edit. Presenting always plays it.</li>
+        <li><strong>Step-by-step build:</strong> open it from <kbd>⌘</kbd> <kbd>K</kbd>. Reveal the board by numbered steps, by frame, or in your own order: select items and add them as the next step.</li>
+        <li>With reduced motion turned on, flow is drawn as a still pattern.</li>
+      </ul>
+    </section>
+
+    <section id="present">
+      <h2>Presenting</h2>
+      <ul>
+        <li>Draw frames (<kbd>F</kbd>) to make slides. Reorder them in <em>More → Frames</em>.</li>
+        <li>Start from <em>More → Present</em>, or <em>Present from here</em> on a selected frame.</li>
+        <li>Choose a zoom, slide or fade transition from the controls at the bottom.</li>
+      </ul>
+    </section>
+
+    <section id="export">
+      <h2>Importing and exporting</h2>
+      <ul>
+        <li><strong>Import</strong> with <kbd>⌘</kbd> <kbd>O</kbd> or by dropping a file: Promptuary Draw, diagrams.net, Mermaid, PlantUML, Terraform, CloudFormation, ARM, Bicep and Kubernetes YAML.</li>
+        <li><strong>Images:</strong> PNG and SVG for the board, the selection or one frame.</li>
+        <li><strong>Animation:</strong> <em>Export → Animated</em> saves an animated SVG, a GIF, or a WebM video.</li>
+        <li><strong>Documents:</strong> frames as PDF or ZIP, a read-only HTML page, and Mermaid, PlantUML or diagrams.net files.</li>
+      </ul>
+    </section>
+
+    <section id="safe">
+      <h2>Keeping boards safe</h2>
+      <ul>
+        <li>Boards autosave in your browser, with version history in the board menu.</li>
+        <li>Download a backup from <em>Settings → Data &amp; backup</em>. It includes every board, its versions, your settings and your own icons.</li>
+        <li>If a tab closes before a change is saved, the app recovers it next time. It reminds you to back up every 30 days.</li>
+        <li>Clearing your browser's site data deletes boards. Keep a backup.</li>
+      </ul>
+    </section>
+
+    <section id="keys">
+      <h2>Shortcuts</h2>
+      <table>
+        <tr><td>Search everything</td><td><kbd>⌘</kbd> <kbd>K</kbd></td></tr>
+        <tr><td>Search the library</td><td><kbd>/</kbd></td></tr>
+        <tr><td>Save a .pdraw file</td><td><kbd>⌘</kbd> <kbd>S</kbd></td></tr>
+        <tr><td>Find and replace</td><td><kbd>⌘</kbd> <kbd>F</kbd></td></tr>
+        <tr><td>Focus mode</td><td><kbd>⌘</kbd> <kbd>.</kbd></td></tr>
+        <tr><td>Zoom to fit</td><td><kbd>⇧</kbd> <kbd>1</kbd></td></tr>
+        <tr><td>Next slide or step</td><td><kbd>→</kbd> or <kbd>Space</kbd></td></tr>
+        <tr><td>Laser pointer while presenting</td><td><kbd>L</kbd></td></tr>
+      </table>
+      <p>Every shortcut is listed in the app under <em>Help</em> and <em>Settings → Shortcuts</em>.</p>
+    </section>
+
+    <section id="licensing">
+      <h2>Licensing</h2>
+      <p>Your diagrams are yours. Cloud provider icons follow each provider's terms and are never modified. Tech logos are trademarks of their owners. Open-source notices are in <a href="/third-party-notices.txt">third-party-notices.txt</a>.</p>
+    </section>
+  </main>
+  <footer>Promptuary Draw is part of <a href="https://promptuary.in">Promptuary</a>. Free, private, and offline.</footer>
+</div>
+</body>
+</html>

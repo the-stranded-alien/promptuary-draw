@@ -1,0 +1,14 @@
+.box {
+  position: absolute; z-index: 10; top: 12px; right: 12px; width: min(320px, calc(100% - 24px));
+  display: flex; flex-direction: column; gap: 6px; padding: 14px;
+  color: var(--fb-text-2); background: var(--fb-surface); border: 1px solid var(--fb-border); border-left: 3px solid var(--fb-danger, #c42b2e);
+  border-radius: var(--fb-radius-md); box-shadow: var(--fb-shadow-lg); font: 13px/1.45 var(--fb-font);
+}
+.box[data-inline] { position: static; width: auto; box-shadow: none; margin: 12px; }
+.box strong { color: var(--fb-text); font-weight: 600; }
+.button {
+  align-self: flex-start; height: var(--fb-control-h-sm, 28px); margin-top: 4px; padding: 0 12px;
+  color: var(--fb-on-accent); background: var(--fb-accent); border: 0; border-radius: var(--fb-radius-sm); font: 500 12px var(--fb-font); cursor: pointer;
+}
+.button:focus-visible { outline: none; box-shadow: var(--fb-focus); }
+.box[data-floating] { position: fixed; z-index: 60; top: 50%; left: 50%; right: auto; transform: translate(-50%, -50%); }

@@ -1,0 +1,80 @@
+.wrap {
+  position: absolute; inset: 0; z-index: 2;
+  display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 24px;
+  pointer-events: none; overflow: auto;
+}
+.card {
+  width: min(560px, 100%); padding: 24px;
+  text-align: center; pointer-events: auto;
+  animation: rise 260ms var(--fb-ease);
+}
+.providers { display: flex; justify-content: center; gap: 6px; margin-bottom: 14px; }
+.providers i { width: 28px; height: 4px; border-radius: 2px; }
+.card h2 {
+  margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -.035em; color: var(--fb-text);
+}
+.card > p { margin: 8px 0 22px; color: var(--fb-text-3); font-size: 13.5px; }
+.actions { display: flex; flex-direction: column; gap: 8px; }
+.actions button {
+  display: flex; align-items: center; gap: 14px; padding: 12px 14px;
+  color: var(--fb-text); text-align: left; background: var(--fb-surface);
+  border: 1px solid var(--fb-border); border-radius: var(--fb-radius-md); box-shadow: var(--fb-shadow-sm);
+  cursor: pointer; transition: border-color var(--fb-fast), box-shadow var(--fb-fast), transform var(--fb-fast) var(--fb-ease);
+}
+.actions button:hover {
+  border-color: var(--fb-accent); transform: translateY(-1px);
+  box-shadow: var(--fb-shadow-md), 0 0 0 3px color-mix(in srgb, var(--fb-accent) 12%, transparent);
+}
+.icon {
+  width: 36px; height: 36px; flex: none; display: grid; place-items: center;
+  color: var(--fb-accent-text); background: var(--fb-accent-soft); border: 1px solid color-mix(in srgb, var(--fb-accent) 22%, transparent); border-radius: var(--fb-radius-md);
+  box-shadow: 0 3px 10px -3px color-mix(in srgb, var(--fb-accent) 60%, transparent);
+}
+.actions strong { display: block; font-size: 13.5px; font-weight: 650; }
+.actions small { display: block; margin-top: 2px; color: var(--fb-text-3); font-size: 12px; }
+.palette {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 18px; padding: 4px 8px;
+  color: var(--fb-text-3); background: transparent; border: 0; border-radius: var(--fb-radius-sm); font-size: 12px; cursor: pointer;
+}
+.palette:hover { color: var(--fb-text); background: var(--fb-hover); }
+.palette kbd {
+  font: 600 10.5px/1 var(--fb-font); padding: 3px 5px;
+  background: var(--fb-surface); border: 1px solid var(--fb-border); border-radius: 3px;
+}
+
+.templatesHead {
+  display: flex; align-items: center; justify-content: space-between; margin: 20px 2px 8px;
+  color: var(--fb-text-3); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+}
+.templatesHead span { display: inline-flex; align-items: center; gap: 6px; }
+.templatesHead button {
+  display: inline-flex; align-items: center; gap: 2px; padding: 2px 4px; color: var(--fb-accent-text); background: none; border: 0; border-radius: var(--fb-radius-sm);
+  font: inherit; font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; cursor: pointer;
+}
+.templatesHead button:hover { background: var(--fb-hover); }
+.carousel {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 128px; gap: 8px; margin: 0; padding: 2px 2px 8px; overflow-x: auto;
+  list-style: none; scroll-snap-type: x mandatory; scrollbar-width: thin;
+}
+.carousel li { scroll-snap-align: start; }
+.carousel button {
+  width: 100%; display: flex; flex-direction: column; gap: 6px; padding: 6px; color: var(--fb-text-2); background: var(--fb-surface);
+  border: 1px solid var(--fb-border); border-radius: var(--fb-radius-md); font: inherit; font-size: 12px; text-align: left; cursor: pointer;
+  transition: border-color var(--fb-fast), transform var(--fb-fast) var(--fb-ease);
+}
+.carousel button > div { height: 72px; }
+.carousel button > span { overflow: hidden; padding: 0 2px; text-overflow: ellipsis; white-space: nowrap; }
+.carousel button:hover { color: var(--fb-text); border-color: var(--fb-accent); transform: translateY(-1px); }
+.carousel button:focus-visible, .actions button:focus-visible, .palette:focus-visible, .templatesHead button:focus-visible { outline: 2px solid var(--fb-accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .carousel button, .carousel button:hover { transition: none; transform: none; } }
+[data-motion="reduced"] .carousel button:hover { transform: none; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
+@media (max-width: 720px) {
+  .wrap { place-items: start center; padding: 72px 12px 96px; }
+  .card { padding: 12px 4px; }
+  .card h2 { font-size: 22px; }
+}
+/* Touch devices have no ⌘K hint to show. */
+@media (pointer: coarse) { .palette { display: none; } }

@@ -1,0 +1,111 @@
+/* Buttons */
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border: 1px solid transparent; border-radius: var(--fb-radius-md);
+  font-weight: 500; white-space: nowrap; cursor: pointer;
+  transition: background-color var(--fb-fast) var(--fb-ease-out), border-color var(--fb-fast) var(--fb-ease-out), color var(--fb-fast) var(--fb-ease-out), box-shadow var(--fb-fast) var(--fb-ease-out), transform var(--fb-fast) var(--fb-ease-out);
+}
+.button:disabled { opacity: .5; cursor: not-allowed; }
+.md { height: var(--fb-control-h); padding: 0 12px; font-size: 13px; }
+.sm { height: var(--fb-control-h-sm); padding: 0 10px; font-size: 12px; }
+/* Brand primary: solid accent with on-accent text, a soft accent glow. */
+.primary {
+  background: var(--fb-accent); color: var(--fb-on-accent); font-weight: 600;
+  box-shadow: 0 1px 0 rgba(255,255,255,.18) inset, 0 6px 16px -8px color-mix(in srgb, var(--fb-accent) 70%, transparent);
+}
+.primary:not(:disabled):hover { background: var(--fb-accent-hover); }
+.primary:not(:disabled):active { transform: translateY(1px); }
+.secondary { background: var(--fb-surface); color: var(--fb-text); border-color: var(--fb-border-strong); box-shadow: var(--fb-shadow-sm); }
+.secondary:not(:disabled):hover { background: var(--fb-hover); border-color: var(--fb-accent-ring); }
+.ghost { background: transparent; color: var(--fb-text-2); }
+.ghost:not(:disabled):hover { background: var(--fb-hover); color: var(--fb-text); }
+.danger { background: var(--fb-danger); color: var(--fb-on-accent); font-weight: 600; }
+.danger:not(:disabled):hover { filter: brightness(.95); }
+
+.iconButton {
+  width: var(--fb-control-h); height: var(--fb-control-h); flex: none;
+  display: inline-grid; place-items: center;
+  color: var(--fb-text-2); background: transparent;
+  border: 0; border-radius: 999px; cursor: pointer;
+  transition: background-color var(--fb-fast) var(--fb-ease-out), color var(--fb-fast) var(--fb-ease-out);
+}
+/* Brand icon button: one round, accent-tinted hover everywhere. */
+.iconButton:hover { background: color-mix(in srgb, var(--fb-accent) 12%, transparent); color: var(--fb-accent-text); }
+.iconButton[data-active] { background: var(--fb-accent-soft); color: var(--fb-accent-text); box-shadow: inset 0 0 0 1px var(--fb-accent-ring); }
+
+/* Menus */
+.menu {
+  z-index: 70; /* above dialogs (61), so menus inside dialogs work */ min-width: 220px; padding: 4px; max-height: min(var(--radix-dropdown-menu-content-available-height, 80vh), 520px); overflow-y: auto; overscroll-behavior: contain;
+  background: var(--fb-surface); color: var(--fb-text);
+  border: 1px solid var(--fb-border); border-radius: var(--fb-radius-lg);
+  box-shadow: var(--fb-shadow-lg);
+  font-family: var(--fb-font); font-size: var(--fb-fs-md);
+  transform-origin: var(--radix-dropdown-menu-content-transform-origin);
+  animation: pop var(--fb-medium) var(--fb-ease-out);
+}
+.menuItem {
+  display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 10px 0 8px;
+  border-radius: var(--fb-radius-md); outline: none; cursor: pointer; user-select: none;
+  transition: background-color 80ms;
+}
+.menuItem[data-highlighted] { background: var(--fb-accent-soft); color: var(--fb-text); }
+.menuItem[data-highlighted] .menuIcon { color: var(--fb-accent-text); }
+.menuItem[data-disabled] { opacity: .45; pointer-events: none; }
+.menuIcon { width: 16px; display: grid; place-items: center; color: var(--fb-text-3); }
+.menuLabel { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menuShortcut { padding: 1px 5px; color: var(--fb-text-3); background: var(--fb-surface-2); border: 1px solid var(--fb-border); border-radius: var(--fb-radius-xs, 4px); font: 10.5px var(--fb-mono); }
+.menuDanger { color: var(--fb-danger); }
+.menuDanger .menuIcon { color: var(--fb-danger); }
+.menuSectionLabel { padding: 8px 10px 4px; color: var(--fb-text-3); font-size: var(--fb-fs-xs); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.menuSeparator { height: 1px; margin: 4px -4px; background: var(--fb-border); }
+
+/* Dialogs */
+.overlay { position: fixed; inset: 0; z-index: 60; background: rgba(14, 12, 26, .45); backdrop-filter: blur(4px) saturate(.9); animation: fade var(--fb-medium) ease-out; }
+.dialog {
+  position: fixed; z-index: 61; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  max-height: min(720px, calc(100vh - 48px)); display: flex; flex-direction: column;
+  background: var(--fb-surface); color: var(--fb-text);
+  border: 1px solid var(--fb-border); border-radius: var(--fb-radius-xl); box-shadow: var(--fb-shadow-lg);
+  font-family: var(--fb-font); animation: dialog-in var(--fb-slow) var(--fb-ease-out);
+}
+.dialogHeader { display: flex; align-items: flex-start; gap: 12px; padding: 18px 16px 14px 20px; }
+.dialogHeading { flex: 1; min-width: 0; }
+.dialogIcon {
+  flex: none; width: 32px; height: 32px; display: grid; place-items: center; margin-top: -2px;
+  color: var(--fb-accent-text); background: var(--fb-accent-soft); border-radius: var(--fb-radius-md);
+}
+.dialogIcon[data-tone="danger"] { color: var(--fb-danger); background: var(--fb-danger-soft); }
+.dialogTitle { margin: 0; font-family: var(--fb-display); font-size: var(--fb-fs-xl); font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+.dialogDescription { margin: 4px 0 0; color: var(--fb-text-3); font-size: 13px; line-height: 1.5; }
+.dialogBody { min-height: 0; overflow: auto; padding: 4px 20px 20px; }
+.dialogFooter { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px 14px; background: var(--fb-surface-2); border-top: 1px solid var(--fb-border); border-radius: 0 0 var(--fb-radius-xl) var(--fb-radius-xl); }
+.confirmText { margin: 0; color: var(--fb-text-2); line-height: 1.55; }
+
+/* Segmented control */
+.segmented { display: inline-flex; padding: 2px; gap: 2px; background: var(--fb-surface-2); border: 1px solid var(--fb-border); border-radius: calc(var(--fb-radius-sm) + 2px); }
+.segment {
+  height: calc(var(--fb-control-h-sm) - 2px); display: inline-flex; align-items: center; gap: 6px; padding: 0 10px;
+  color: var(--fb-text-3); background: transparent; border: 0; border-radius: var(--fb-radius-sm);
+  transition: background-color var(--fb-fast), color var(--fb-fast);
+  font-size: 12px; font-weight: 500; cursor: pointer;
+}
+.segment:hover { color: var(--fb-text); }
+.segment[aria-checked="true"] { color: var(--fb-on-accent); background: var(--fb-accent); box-shadow: 0 2px 6px -2px color-mix(in srgb, var(--fb-accent) 60%, transparent); font-weight: 600; }
+
+/* Switch */
+.switch {
+  position: relative; width: 36px; height: 20px; flex: none; padding: 0;
+  background: var(--fb-border-strong); border: 0; border-radius: 10px; cursor: pointer;
+  transition: background-color var(--fb-fast);
+}
+.switch span {
+  position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .25);
+  transition: transform var(--fb-fast) var(--fb-ease);
+}
+.switch[aria-checked="true"] { background: var(--fb-accent); }
+.switch[aria-checked="true"] span { transform: translateX(16px); }
+
+@keyframes pop { from { opacity: 0; transform: translateY(-4px) scale(.97); } }
+@keyframes dialog-in { from { opacity: 0; transform: translate(-50%, -47%) scale(.97); } }
+@keyframes fade { from { opacity: 0; } }
