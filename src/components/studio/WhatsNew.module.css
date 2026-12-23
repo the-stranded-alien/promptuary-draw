@@ -1,0 +1,5 @@
+.card { position: fixed; z-index: 40; right: 16px; bottom: 72px; width: min(340px, calc(100vw - 32px)); padding: 12px 14px 14px; color: var(--fb-text-2); background: var(--fb-surface); border: 1px solid var(--fb-border); border-radius: var(--fb-radius-lg); box-shadow: var(--fb-shadow-lg); font-size: 12.5px; line-height: 1.5; }
+.card header { display: flex; align-items: center; gap: 8px; }
+.card h2 { flex: 1; margin: 0; color: var(--fb-text); font: 600 14px var(--fb-display); }
+.card ul { margin: 8px 0 12px; padding-left: 18px; display: grid; gap: 5px; }
+:global([data-presenting]) .card { display: none; }

@@ -12,6 +12,7 @@
 import { createContext, createElement, useContext } from "react";
 import type { CSSProperties } from "react";
 import {
+  ApplicationOne as ParkApplicationOne,
   ArrowDown as ParkArrowDown,
   ArrowRightUp as ParkArrowRightUp,
   ArrowUp as ParkArrowUp,
@@ -57,6 +58,7 @@ import {
   History as ParkHistory,
   Info as ParkInfo,
   Keyboard as ParkKeyboard,
+  Lightning as ParkLightning,
   LayoutFour as ParkLayoutFour,
   Left as ParkLeft,
   ListCheckbox as ParkListCheckbox,
@@ -90,6 +92,7 @@ import {
   Search as ParkSearch,
   SelectedFocus as ParkSelectedFocus,
   SettingTwo as ParkSettingTwo,
+  SettingConfig as ParkSettingConfig,
   Shield as ParkShield,
   Square as ParkSquare,
   Star as ParkStar,
@@ -245,3 +248,6 @@ export const ZoomIn = make(ParkZoomIn as never, "ZoomIn");
 export const Wind = make(ParkWind as never, "Wind");
 export const Video = make(ParkVideo as never, "Video");
 export const LifeBuoy = make(ParkHelp as never, "LifeBuoy");
+export const AppWindow = make(ParkApplicationOne as never, "AppWindow");
+export const SlidersHorizontal = make(ParkSettingConfig as never, "SlidersHorizontal");
+export const Zap = make(ParkLightning as never, "Zap");

@@ -46,7 +46,7 @@ export function ShapesTab({ needle, query, savedShapes, shapeMatches, showClassi
         action={(
           <span className={styles.sectionActions}>
             <Button size="sm" variant="ghost" onClick={onSaveSelection}><BookmarkPlus size={14} />Save selection</Button>
-            <Button size="sm" variant="ghost" onClick={onManageLibrary} title="Rename, organize, export, or import saved items">Manage</Button>
+            <Button size="sm" variant="ghost" onClick={onManageLibrary} title="Rename, organise, export, or import saved items">Manage</Button>
           </span>
         )}
       >

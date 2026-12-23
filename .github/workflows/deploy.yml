@@ -24,7 +24,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Install dependencies
@@ -58,6 +58,10 @@ jobs:
           name: playwright-traces
           path: test-results
           retention-days: 7
+
+      - name: Keep the previous build's files for open tabs
+        if: github.event_name != 'pull_request'
+        run: node scripts/keep-previous-assets.mjs
 
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request'

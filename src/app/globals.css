@@ -36,6 +36,7 @@
   --fb-shadow-lg: 0 18px 44px -12px rgba(30, 20, 80, .22), 0 4px 12px rgba(30, 20, 80, .07);
   --fb-success: #0b7560;
   --fb-info: #581cf9;
+  --fb-ai: #581cf9; /* AI is violet, whatever the accent */
 
   /* Type scale (app UI: 13–14px body) */
   --fb-fs-xs: 11px;
@@ -65,7 +66,7 @@
   --fb-radius-md: 8px;
   --fb-radius-lg: 12px;
   --fb-radius-xl: 18px;
-  --fb-header-h: 52px;
+  --fb-header-h: 57px; /* 56px and the 1px line under it, as in every Promptuary app */
   --fb-control-h: 32px;
   --fb-control-h-sm: 28px;
   --fb-tile-h: 78px;
@@ -150,6 +151,7 @@
   --fb-shadow-lg: 0 22px 50px -14px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .05);
   --fb-success: #3dd6b3;
   --fb-info: #9d7bff;
+  --fb-ai: #9d7bff;
   --fb-canvas: #121024;
   --fb-canvas-ink: #2a2645;
   --fb-canvas-ink-strong: #3a3560;
@@ -219,7 +221,6 @@
 [data-corners="sharp"] { --fb-radius-sm: 3px; --fb-radius-md: 5px; --fb-radius-lg: 8px; --fb-radius-xl: 10px; }
 
 [data-density="compact"] {
-  --fb-header-h: 44px;
   --fb-control-h: 28px;
   --fb-control-h-sm: 24px;
   --fb-tile-h: 66px;

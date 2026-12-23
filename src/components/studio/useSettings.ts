@@ -43,6 +43,8 @@ export function useSettings() {
     root.density = settings.density;
     root.motion = reduceMotion ? "reduce" : "full";
     // Promptuary design system hooks: facet for brand tokens and icons, .dark and .high-contrast classes.
+    const surface = getComputedStyle(document.documentElement).getPropertyValue("--fb-surface").trim();
+    if (surface) document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => meta.setAttribute("content", surface));
     root.facet = accentFacet(settings.accent);
     document.documentElement.classList.toggle("dark", base === "dark");
     document.documentElement.classList.toggle("high-contrast", highContrast);

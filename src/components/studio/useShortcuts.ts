@@ -12,6 +12,7 @@ export type ShortcutHandlers = {
   onCopyPng: () => void;
   onFind: () => void;
   onToggleFocus: () => void;
+  onHelp: () => void;
 };
 
 export const isTyping = (target: EventTarget | null) =>
@@ -36,6 +37,7 @@ export function useShortcuts(handlers: ShortcutHandlers) {
       if (isTyping(event.target)) return;
       if (mod && !event.shiftKey && !event.altKey && key === "f") return run(event, h.onFind);
       if (!mod && !event.altKey && event.key === "/") run(event, h.onLibrarySearch);
+      else if (!mod && !event.altKey && event.key === "?") run(event, h.onHelp);
       else if (mod && key === "\\") run(event, h.onToggleLibrary);
       else if (mod && key === ",") run(event, h.onSettings);
       else if (mod && !event.shiftKey && !event.altKey && key === ".") run(event, h.onToggleFocus);

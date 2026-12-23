@@ -17,6 +17,16 @@ describe("settings", () => {
     expect(loadSettings()).toEqual(DEFAULT_SETTINGS);
   });
 
+  it("lets new visitors follow their device, and keeps light for people who already have boards", () => {
+    expect(loadSettings().theme).toBe("system");
+    localStorage.setItem("forgeboard-active-board", "board-default");
+    expect(loadSettings().theme).toBe("system");
+    localStorage.clear();
+    localStorage.setItem("forgeboard-active-board", "board-default");
+    expect(loadSettings().theme).toBe("light");
+    expect(loadSettings().theme).toBe("light");
+  });
+
   it("migrates the old theme and canvas style keys", () => {
     localStorage.setItem("forgeboard-theme", "dark");
     localStorage.setItem("forgeboard-canvas-style", "sketch");

@@ -3,14 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import {
   AlertCircle, Check, ChevronDown, ClipboardCopy, Copy, Download, FileCode2, FileImage, FileInput, FilePlus2,
-  FileStack, Frame, Grid3x3, History, Map as MapIcon, LayoutGrid, ListChecks, Paintbrush, Presentation, Keyboard, Magnet, Maximize, Monitor, MoreHorizontal, Palette, PanelLeft, PanelLeftClose, PenLine,
+  FileStack, Frame, Grid3x3, History, Map as MapIcon, LayoutGrid, LifeBuoy, ListChecks, Paintbrush, Presentation, Magnet, Maximize, Monitor, MoreHorizontal, Palette, PanelLeft, PanelLeftClose, PenLine,
   ScanSearch, Search, Settings, ShieldCheck, Sparkles, Trash2, Video, Wind, ZoomIn,
 } from "@/icons";
 import type { LocalBoard } from "@/lib/localWorkspace";
 import { ACCENTS, CANVAS_BACKGROUNDS, THEMES } from "@/lib/preferences";
 import type { Settings as AppSettings, ThemeBase } from "@/lib/preferences";
 import type { ExportFormat } from "@/lib/fileIO";
-import type { SettingsTab } from "./SettingsDialog";
+import { MOD_PREFIX as mod } from "@/lib/platform";
+import type { SettingsTab } from "./sections";
 import type { SaveState } from "./useBoards";
 import { Button, IconButton, Menu, MenuCheckItem, MenuItem, MenuLabel, MenuSeparator, Segmented } from "./ui";
 import styles from "./Header.module.css";
@@ -52,13 +53,11 @@ type Props = {
   onTogglePlay: () => void;
 };
 
-/** The Promptuary cube: the same mark in every Promptuary app (brand rule: never recoloured). */
-export function BrandMark({ size = 24 }: { size?: number }) {
+/** Draw's own mark, from the root brand/logos (never edited or recoloured). */
+export function BrandMark({ size = 28 }: { size?: number }) {
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src="/promptuary-mark.svg" width={size} height={size} alt="" aria-hidden="true" className="brand-mark" />;
+  return <img src="/favicon.svg" width={size} height={size} alt="" aria-hidden="true" className="brand-mark" />;
 }
-
-const mod = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl+";
 
 /** "just now", "5 min ago", "2 h ago". */
 function savedAgo(at: number) {
@@ -116,10 +115,11 @@ export default function Header(props: Props) {
         <IconButton label={libraryOpen ? "Hide library" : "Show library"} onClick={props.onToggleLibrary} active={libraryOpen}>
           {libraryOpen ? <PanelLeftClose size={16} /> : <PanelLeft size={16} />}
         </IconButton>
-        <div className={styles.brand} aria-label="Promptuary Draw">
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a plain link: the app is one page */}
+        <a className={styles.brand} href="/" aria-label="Promptuary Draw, home">
           <BrandMark />
-          <span>Promptuary <span className={styles.product}>Draw</span></span>
-        </div>
+          <span><span className={styles.family}>Promptuary </span><span className={styles.product}>Draw</span></span>
+        </a>
         <span className={styles.slash} aria-hidden="true">/</span>
 
         {renaming ? (
@@ -155,7 +155,7 @@ export default function Header(props: Props) {
             <MenuItem icon={<Copy size={14} />} onSelect={() => activeBoard && props.onDuplicateBoard(activeBoard.id)}>Duplicate</MenuItem>
             <MenuItem icon={<History size={14} />} onSelect={props.onOpenHistory}>Version history…</MenuItem>
             <MenuItem icon={<Trash2 size={14} />} danger disabled={boards.length < 2} onSelect={() => activeBoard && props.onDeleteBoard(activeBoard.id)}>
-              Delete board…
+              Delete board
             </MenuItem>
           </Menu>
         )}
@@ -163,12 +163,6 @@ export default function Header(props: Props) {
       </div>
 
       <div className={styles.right}>
-        <button type="button" className={styles.commandTrigger} data-tour="palette" onClick={props.onOpenPalette} aria-keyshortcuts="Meta+K" data-tooltip="Search commands, boards, and icons">
-          <Search size={14} />
-          <span className={styles.triggerText}>Search or jump to…</span>
-          <kbd className={styles.collapsible} aria-hidden>{mod}K</kbd>
-        </button>
-
         <Segmented
           label="Canvas style"
           value={settings.canvasStyle}
@@ -181,7 +175,7 @@ export default function Header(props: Props) {
           ]}
         />
 
-        <Menu trigger={<Button variant="ghost" size="sm">View<ChevronDown size={13} /></Button>} width={240}>
+        <Menu trigger={<Button variant="ghost" size="sm" className={styles.viewMenu}>View<ChevronDown size={13} /></Button>} width={240}>
           <MenuCheckItem checked={view.grid} onCheckedChange={(grid) => props.onViewChange({ grid })} shortcut={`${mod}'`}>
             <span className={styles.withIcon}><Grid3x3 size={14} />Grid</span>
           </MenuCheckItem>
@@ -225,12 +219,33 @@ export default function Header(props: Props) {
           <MenuItem icon={<Search size={14} />} onSelect={() => props.onOpenPanel("find")}>Find and replace</MenuItem>
           <MenuItem icon={<Frame size={14} />} onSelect={() => props.onOpenPanel("frames")}>Frames</MenuItem>
           <MenuItem icon={<ShieldCheck size={14} />} onSelect={() => props.onOpenPanel("review")}>Architecture review</MenuItem>
-          <MenuItem icon={<Sparkles size={14} />} onSelect={() => props.onOpenPanel("ai")}>Draft with on-device AI</MenuItem>
-          <MenuSeparator />
-          <MenuItem icon={<Keyboard size={14} />} onSelect={() => props.onOpenSettings("shortcuts")}>Keyboard shortcuts</MenuItem>
+          {!settings.hideAi && <MenuItem icon={<Sparkles size={14} style={{ color: "var(--fb-ai)" }} />} onSelect={() => props.onOpenPanel("ai")}>Draft with on-device AI</MenuItem>}
           <MenuSeparator />
           <MenuItem icon={<Trash2 size={14} />} danger onSelect={props.onClearBoard}>Clear board…</MenuItem>
         </Menu>
+
+        <Menu trigger={<Button variant="primary" size="sm" aria-label="Export" data-tour="export"><Download size={14} /><span className={styles.collapsible}>Export</span></Button>} width={264}>
+          <MenuLabel>Image</MenuLabel>
+          <MenuItem icon={<ClipboardCopy size={14} />} onSelect={() => props.onExport("clipboard")} shortcut="⇧⌥C">Copy as PNG</MenuItem>
+          <MenuItem icon={<ClipboardCopy size={14} />} onSelect={() => props.onExport("copy-svg")}>Copy as SVG</MenuItem>
+          <MenuItem icon={<FileImage size={14} />} onSelect={() => props.onExport("png")}>PNG image…</MenuItem>
+          <MenuItem icon={<FileImage size={14} />} onSelect={() => props.onExport("svg")}>SVG image…</MenuItem>
+          <MenuItem icon={<Video size={14} />} onSelect={() => props.onExport("animated")}>Animated (GIF, SVG, video)…</MenuItem>
+          <MenuItem icon={<FileStack size={14} />} onSelect={props.onExportFrames}>Frames as PDF or ZIP…</MenuItem>
+          <MenuItem icon={<FileCode2 size={14} />} onSelect={() => props.onExport("html")}>Read-only HTML page</MenuItem>
+          <MenuSeparator />
+          <MenuLabel>Editable</MenuLabel>
+          <MenuItem icon={<Download size={14} />} onSelect={() => props.onExport("forgeboard")} shortcut={`${mod}S`}>Draw file</MenuItem>
+          <MenuItem icon={<FileCode2 size={14} />} onSelect={() => props.onExport("drawio")}>diagrams.net (.drawio)</MenuItem>
+          <MenuItem icon={<FileCode2 size={14} />} onSelect={() => props.onExport("mermaid")}>Mermaid flowchart</MenuItem>
+          <MenuItem icon={<FileCode2 size={14} />} onSelect={() => props.onExport("plantuml")}>PlantUML diagram</MenuItem>
+        </Menu>
+
+        <button type="button" className={styles.commandTrigger} data-tour="palette" onClick={props.onOpenPalette} aria-keyshortcuts="Meta+K" data-tooltip="Search commands, boards, and icons">
+          <Search size={14} />
+          <span className={styles.triggerText}>Search or jump to…</span>
+          <kbd className={styles.collapsible} aria-hidden>{mod}K</kbd>
+        </button>
 
         <Menu trigger={<IconButton className={styles.themeToggle} label="Theme and accent"><Palette size={16} /></IconButton>} width={268}>
           <MenuLabel>Theme</MenuLabel>
@@ -245,7 +260,7 @@ export default function Header(props: Props) {
           </div>
           <MenuSeparator />
           <MenuLabel>Accent</MenuLabel>
-          <div className={styles.accentRow} role="radiogroup" aria-label="Accent color">
+          <div className={styles.accentRow} role="radiogroup" aria-label="Accent colour">
             {ACCENTS.map((accent) => (
               <button
                 key={accent.id}
@@ -253,7 +268,7 @@ export default function Header(props: Props) {
                 role="radio"
                 aria-checked={settings.accent === accent.id}
                 aria-label={accent.label}
-                title={accent.label}
+                data-tooltip={accent.label}
                 className={styles.accentDot}
                 style={{ background: `linear-gradient(135deg, ${accent.color}, ${accent.color2})` }}
                 onClick={() => props.onSettings({ accent: accent.id })}
@@ -274,24 +289,8 @@ export default function Header(props: Props) {
           <MenuSeparator />
           <MenuItem icon={<Settings size={14} />} onSelect={() => props.onOpenSettings("appearance")}>More appearance settings…</MenuItem>
         </Menu>
-        <IconButton label="Settings" onClick={() => props.onOpenSettings()}><Settings size={16} /></IconButton>
-
-        <Menu trigger={<Button variant="primary" size="sm" aria-label="Export" data-tour="export"><Download size={14} /><span className={styles.collapsible}>Export</span></Button>} width={264}>
-          <MenuLabel>Image</MenuLabel>
-          <MenuItem icon={<ClipboardCopy size={14} />} onSelect={() => props.onExport("clipboard")} shortcut="⇧⌥C">Copy as PNG</MenuItem>
-          <MenuItem icon={<ClipboardCopy size={14} />} onSelect={() => props.onExport("copy-svg")}>Copy as SVG</MenuItem>
-          <MenuItem icon={<FileImage size={14} />} onSelect={() => props.onExport("png")}>PNG image…</MenuItem>
-          <MenuItem icon={<FileImage size={14} />} onSelect={() => props.onExport("svg")}>SVG image…</MenuItem>
-          <MenuItem icon={<Video size={14} />} onSelect={() => props.onExport("animated")}>Animated (GIF, SVG, video)…</MenuItem>
-          <MenuItem icon={<FileStack size={14} />} onSelect={props.onExportFrames}>Frames as PDF or ZIP…</MenuItem>
-          <MenuItem icon={<FileCode2 size={14} />} onSelect={() => props.onExport("html")}>Read-only HTML page</MenuItem>
-          <MenuSeparator />
-          <MenuLabel>Editable</MenuLabel>
-          <MenuItem icon={<Download size={14} />} onSelect={() => props.onExport("forgeboard")} shortcut={`${mod}S`}>Promptuary Draw file</MenuItem>
-          <MenuItem icon={<FileCode2 size={14} />} onSelect={() => props.onExport("drawio")}>diagrams.net (.drawio)</MenuItem>
-          <MenuItem icon={<FileCode2 size={14} />} onSelect={() => props.onExport("mermaid")}>Mermaid flowchart</MenuItem>
-          <MenuItem icon={<FileCode2 size={14} />} onSelect={() => props.onExport("plantuml")}>PlantUML diagram</MenuItem>
-        </Menu>
+        <IconButton label="Settings" onClick={() => props.onOpenSettings()}><Settings size={18} /></IconButton>
+        <IconButton label="Help" onClick={() => props.onOpenPanel("help")}><LifeBuoy size={18} /></IconButton>
       </div>
     </header>
   );

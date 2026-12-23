@@ -24,15 +24,20 @@ for (const theme of ["light", "paper", "arctic", "dark", "midnight", "carbon"]) 
   test(`app shell is accessible on the ${theme} theme`, async ({ page }) => {
     await open(page, theme);
     await expectAccessible(page);
+    await page.evaluate(() => document.documentElement.classList.add("high-contrast"));
+    await expectAccessible(page);
   });
 }
 
 test("dialogs and the command palette are accessible", async ({ page }) => {
   await open(page, "light");
 
-  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
-  await expectAccessible(page, '[role="dialog"]');
+  for (const section of ["Appearance", "Canvas", "Library", "Features", "Storage", "App", "Versions", "About"]) {
+    await page.getByRole("tab", { name: section, exact: true }).click();
+    await expectAccessible(page, '[role="dialog"]');
+  }
   await page.keyboard.press("Escape");
 
   await page.getByRole("button", { name: "Search or jump to…" }).click();
@@ -76,7 +81,7 @@ test("dialogs and the command palette are accessible", async ({ page }) => {
   await page.keyboard.press("Escape");
 
   await page.getByRole("button", { name: "Settings" }).click();
-  await page.getByRole("tab", { name: "Behavior" }).click();
+  await page.getByRole("tab", { name: "Features" }).click();
   await page.getByRole("button", { name: "Replay tour" }).click();
   await expect(page.getByRole("dialog", { name: "Your library" })).toBeVisible();
   await expectAccessible(page, '[aria-labelledby="tour-title"]');

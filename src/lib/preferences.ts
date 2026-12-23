@@ -40,7 +40,9 @@ export type Settings = {
   showClassicShapes: boolean;
   /** Generated diagrams and imports show brand logos for names like “Kafka” or “Postgres”. */
   matchTechLogos: boolean;
-  // Behavior
+  // Features
+  /** Hides everything that uses AI. */
+  hideAi: boolean;
   openLibraryOnStart: boolean;
   showEmptyGuide: boolean;
   confirmClear: boolean;
@@ -48,7 +50,7 @@ export type Settings = {
 
 export const DEFAULT_SETTINGS: Settings = {
   version: 1,
-  theme: "light",
+  theme: "system",
   accent: "magenta",
   customAccent: "#d41a75",
   corners: "rounded",
@@ -70,6 +72,7 @@ export const DEFAULT_SETTINGS: Settings = {
   showRecents: true,
   showClassicShapes: false,
   matchTechLogos: true,
+  hideAi: false,
   openLibraryOnStart: true,
   showEmptyGuide: true,
   confirmClear: true,
@@ -109,6 +112,8 @@ export const PREF_KEYS = {
   libraryMeta: "forgeboard-library-meta",
   favoriteIcons: "forgeboard-favorite-aws-icons",
   recentIcons: "forgeboard-recent-aws-icons",
+  activeBoard: "forgeboard-active-board",
+  lastVersion: "forgeboard-last-version",
   // Read only, to migrate from the first shell version.
   legacyTheme: "forgeboard-theme",
   legacyCanvasStyle: "forgeboard-canvas-style",
@@ -140,7 +145,10 @@ export const isStringArray = (value: unknown): value is string[] =>
 export function loadSettings(): Settings {
   const stored = readJsonPref<Partial<Settings>>(PREF_KEYS.settings, {}, (value): value is Partial<Settings> => !!value && typeof value === "object");
   const migrated: Partial<Settings> = {};
-  if (!readPref(PREF_KEYS.settings)) {
+  const firstLoad = readPref(PREF_KEYS.settings) === null;
+  if (firstLoad) {
+    // New visitors follow their device. Someone who already has boards keeps the light theme they had.
+    if (readPref(PREF_KEYS.activeBoard) !== null) migrated.theme = "light";
     if (readPref(PREF_KEYS.legacyTheme) === "dark") migrated.theme = "dark";
     if (readPref(PREF_KEYS.legacyCanvasStyle) === "sketch") { migrated.canvasStyle = "sketch"; migrated.font = "hand"; migrated.arrowType = "round"; }
   }
@@ -151,10 +159,12 @@ export function loadSettings(): Settings {
   if (merged.contrast !== "system" && merged.contrast !== "more" && merged.contrast !== "normal") merged.contrast = DEFAULT_SETTINGS.contrast;
   if (merged.accent !== "custom" && !ACCENTS.some((accent) => accent.id === merged.accent)) merged.accent = DEFAULT_SETTINGS.accent;
   if (typeof merged.customAccent !== "string" || !/^#[0-9a-f]{6}$/i.test(merged.customAccent)) merged.customAccent = DEFAULT_SETTINGS.customAccent;
+  // Remember which of the two it was: from now on this visitor has boards too.
+  if (firstLoad) saveSettings(merged);
   return merged;
 }
 
-export const saveSettings = (settings: Settings) => writePref(PREF_KEYS.settings, JSON.stringify(settings));
+export function saveSettings(settings: Settings): void { writePref(PREF_KEYS.settings, JSON.stringify(settings)); }
 
 export const CANVAS_BACKGROUNDS = [
   { name: "White", color: "#ffffff" },

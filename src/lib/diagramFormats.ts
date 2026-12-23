@@ -718,7 +718,7 @@ export function importInfrastructureWithSummary(source: string, extension: strin
     notes.push("Resource properties are not expanded; dependency references become connectors");
   } else if (isCloudFormation) {
     if (/Fn::(?:Sub|Join|If|ImportValue|Select|Transform)|!Sub\b|!Join\b/.test(source)) notes.push("CloudFormation intrinsic expressions are not evaluated");
-    notes.push("Resource properties are summarized as labels; Ref, GetAtt, and DependsOn links become connectors");
+    notes.push("Resource properties are summarised as labels; Ref, GetAtt, and DependsOn links become connectors");
   } else if (sourceType === "ARM template") {
     notes.push("Template expressions are not evaluated; dependsOn and parent-child links become connectors");
   } else if (sourceType === "Bicep") {
@@ -732,7 +732,7 @@ export function importInfrastructureWithSummary(source: string, extension: strin
   } else if (isKubernetes) {
     notes.push("Workload specs and policies are omitted; common Service selectors and named references become connectors");
   } else {
-    notes.push("Only recognized resource names, types, and relationships are represented");
+    notes.push("Only recognised resource names, types, and relationships are represented");
   }
 
   return { shapes, resourceCount, sourceType, notes };

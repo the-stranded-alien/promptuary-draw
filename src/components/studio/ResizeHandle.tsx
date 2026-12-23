@@ -19,7 +19,7 @@ export function ResizeHandle({ width, onResize }: { width: number | null; onResi
       aria-valuemax={LIBRARY_MAX}
       aria-valuenow={Math.round(current())}
       tabIndex={0}
-      title="Drag to resize. Double-click to reset."
+      data-tooltip="Drag to resize. Double-click to reset."
       onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); start.current = { x: event.clientX, width: current() }; }}
       onPointerMove={(event) => { if (start.current) onResize(start.current.width + event.clientX - start.current.x); }}
       onPointerUp={() => { start.current = null; }}

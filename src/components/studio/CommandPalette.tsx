@@ -95,7 +95,7 @@ export default function CommandPalette({ open, onOpenChange, commands }: Props) 
           <div className={styles.list} id="fb-command-list" role="listbox" ref={listRef} aria-label="Commands">
             {sections.map((section, sectionIndex) => (
               <div key={section.group} role="group" aria-label={section.group}>
-                <div className={styles.groupLabel}>{section.group === "Icons" && !query ? "Favorite and recent icons" : section.group}</div>
+                <div className={styles.groupLabel}>{section.group === "Icons" && !query ? "Favourite and recent icons" : section.group}</div>
                 {section.items.map((command, itemIndex) => {
                   const current = offsets[sectionIndex] + itemIndex;
                   return (

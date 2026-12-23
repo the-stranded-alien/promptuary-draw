@@ -117,7 +117,7 @@ test.describe("Promptuary Draw smoke", () => {
     await page.getByRole("tab", { name: "Styles" }).click();
     await page.getByLabel("Search the library").fill("");
     await expect(page.getByText("Click a style to apply it to the selection.")).toBeVisible();
-    await page.locator('button[title^="Blueprint: apply"]').click();
+    await page.locator('button[data-tooltip^="Blueprint: apply"]').click();
     await expect(page.getByRole("status").getByText(/Applied “Blueprint”/)).toBeVisible();
   });
 
@@ -402,7 +402,7 @@ test("the welcome tour can be replayed from Settings", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".excalidraw")).toBeVisible();
   await page.getByRole("button", { name: "Settings" }).click();
-  await page.getByRole("tab", { name: "Behavior" }).click();
+  await page.getByRole("tab", { name: "Features" }).click();
   await page.getByRole("button", { name: "Replay tour" }).click();
   const tour = page.getByRole("dialog", { name: "Your library" });
   await expect(tour).toBeVisible();
@@ -483,10 +483,10 @@ test("the library pins favorites and recents, and leads with Essentials", async 
   const search = page.getByLabel("Search the library");
   await search.fill("kafka");
   await expect(page.getByRole("heading", { name: "Top results" })).toBeVisible();
-  await page.getByRole("button", { name: "Add Apache Kafka to favorites" }).first().click();
+  await page.getByRole("button", { name: "Add Apache Kafka to favourites" }).first().click();
   await search.fill("");
   await page.getByRole("tab", { name: "Icons" }).click();
-  const pinned = page.getByRole("region", { name: "Favorites and recent" });
+  const pinned = page.getByRole("region", { name: "Favourites and recent" });
   await expect(pinned.locator('[data-tooltip="Apache Kafka (favorite)"]')).toBeVisible();
   await pinned.locator('[data-tooltip="Apache Kafka (favorite)"]').click();
   await expect(page.getByText("Start your diagram")).toBeHidden();

@@ -48,7 +48,7 @@ export const GENERATORS: Generator[] = [
     run: (source) => tableDiagram(source),
   },
   {
-    id: "mindmap", label: "Mind map", description: "An indented outline. The first line is the center.",
+    id: "mindmap", label: "Mind map", description: "An indented outline. The first line is the centre.",
     keywords: "mind map outline brainstorm tree ideas",
     example: "Launch plan\n  Product\n    Pricing page\n    Onboarding\n  Engineering\n    Load testing\n    Runbooks\n  Marketing\n    Blog post\n    Webinar\n  Support\n    FAQ",
     run: (source, options) => mindMap(source, options.mindMapLayout),

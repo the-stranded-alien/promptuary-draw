@@ -90,7 +90,7 @@ function Card({ entry, base, insertStyle, onUse, onUseInNewBoard }: { entry: Tem
   return (
     <li className={styles.card}>
       {/* A mouse shortcut for "Use"; keyboard and screen reader users have the buttons below. */}
-      <div className={styles.thumb} onClick={() => onUse(entry)} title={`Add ${entry.name} to this board`} aria-hidden="true">
+      <div className={styles.thumb} onClick={() => onUse(entry)} data-tooltip={`Add ${entry.name} to this board`} aria-hidden="true">
         <ItemPreview id={`gallery-${entry.id}`} build={entry.build} style={insertStyle} theme={base} />
       </div>
       <div className={styles.meta}>

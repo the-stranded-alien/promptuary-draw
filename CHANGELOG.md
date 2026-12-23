@@ -2,6 +2,29 @@
 
 Promptuary Draw (formerly Forgeboard) follows [semantic versioning](https://semver.org). Each release is tagged `vX.Y.Z` and deployed from `main`.
 
+## 1.0.0-rc.2 — 2026-12-23
+
+Draw joins the family standard: the same header, Settings, Help and promises as the other Promptuary apps.
+
+### Added
+- **Safe in several tabs.** A board open in two tabs keeps the changes from both, shape by shape. Settings, favourites, your icons, styles and saved shapes follow too. Before, the tab that saved last replaced the other one's work.
+- **Undo for every delete:** boards (instead of a warning), versions, saved shapes, your icons and styles, and "Delete all boards". The message is also reachable while a dialog is open.
+- **Settings:** Storage (space used, Keep my data, back up, restore, delete all), App (install), Versions, and Features with **Hide AI features**. The library's start setting moved to Library. Shortcuts moved to Help.
+- **Help** has a button in the header and opens with `?`.
+- A **What's new** card once after an update, and a notice with Reload when a new version arrives in an open tab.
+- Backups include your styles and how often you use each icon.
+
+### Changed
+- Draw has its own logo. The browser tab says the board's name and Draw.
+- New visitors follow their device's light or dark theme. If you used Draw before, your theme stays as it was. A dark theme no longer flashes white while loading.
+- The header is the family's: 56px, Export, search, theme, then Settings and Help. It fits screens from 320px.
+- British spelling throughout. The Sparkles icon now means AI only.
+
+### Fixed
+- The canvas engine no longer asks a public CDN for fonts (the requests were already blocked, with 230 console errors).
+- After an update that wasn't opened yet, starting offline could fail. The offline copy now changes over only when the new version has loaded.
+- Tabs opened before a deploy can still load exports, layouts and icon packs.
+
 ## 1.0.0-rc.1 — 2026-12-05
 
 The first release candidate for 1.0. Only fixes land until 1.0.0.

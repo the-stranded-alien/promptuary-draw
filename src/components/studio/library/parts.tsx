@@ -41,7 +41,7 @@ export function FavoriteStar({ itemKey, name }: { itemKey: string; name: string 
   const on = favorites.has(itemKey);
   return (
     <button type="button" className={styles.star} data-on={on || undefined} aria-pressed={on}
-      aria-label={on ? `Remove ${name} from favorites` : `Add ${name} to favorites`} onClick={() => toggle(itemKey)}>
+      aria-label={on ? `Remove ${name} from favourites` : `Add ${name} to favourites`} onClick={() => toggle(itemKey)}>
       <Star size={12} fill={on ? "currentColor" : "none"} />
     </button>
   );
@@ -172,7 +172,7 @@ export function IconTile({ icon, showProvider, onInsert }: { icon: CloudIcon; sh
 /** A tile for an icon from an extra pack (tech logos, Kubernetes, generic). */
 export function PackTile({ icon, onInsert }: { icon: PackIcon; onInsert: () => void }) {
   const pack = packInfo(icon.pack);
-  const note = icon.placeholder ? "Labeled placeholder: this brand's logo isn't bundled"
+  const note = icon.placeholder ? "Labelled placeholder: this brand's logo isn't bundled"
     : icon.pack === "tech" ? `Trademark of its owner${icon.license ? ` · ${icon.license}` : ""}` : pack.license;
   return (
     <div className={styles.iconTile}>
@@ -227,7 +227,7 @@ export function StyleTile({ preset, onApply }: { preset: StylePreset; onApply: (
   const width = Math.min(preset.strokeWidth ?? 2, 4);
   return (
     <div className={styles.favoritable}>
-    <button className={styles.styleTile} data-tile onClick={onApply} title={`${preset.name}${preset.legend ? ` — ${preset.legend}` : ""}: apply to selection or use for new ${preset.group === "connector" ? "arrows" : "shapes"}`}>
+    <button className={styles.styleTile} data-tile onClick={onApply} aria-label={preset.name} data-plain-tooltip data-tooltip={`${preset.name}${preset.legend ? `, ${preset.legend}` : ""}: apply to selection or use for new ${preset.group === "connector" ? "arrows" : "shapes"}`}>
       <svg viewBox={preset.group === "connector" ? "0 0 96 24" : "0 0 64 40"} aria-hidden="true">
         {preset.group === "connector" ? (
           <>

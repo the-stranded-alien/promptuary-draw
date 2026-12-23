@@ -30,7 +30,7 @@ const STROKES = ["#1971c2", "#2f9e44", "#e8590c", "#7048e8", "#c2255c", "#0c8599
 
 export function mindMap(source: string, layout: "balanced" | "right" = "balanced"): Generated {
   const root = parseOutline(source);
-  if (!root) return empty("Write an outline: the first line is the center, indented lines are branches.");
+  if (!root) return empty("Write an outline: the first line is the centre, indented lines are branches.");
   const items: Skeleton[] = [];
   const rowH = 54;
   const leaves = (node: OutlineNode): number => (node.children.length ? node.children.reduce((sum, child) => sum + leaves(child), 0) : 1);

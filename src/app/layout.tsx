@@ -7,17 +7,34 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Promptuary Draw",
+  metadataBase: new URL("https://draw.promptuary.in"),
+  title: "Draw",
   description: "Sketch cloud and system architecture diagrams in your browser. Private, free, and works offline.",
-  applicationName: "Promptuary Draw",
+  applicationName: "Draw",
+  appleWebApp: { title: "Draw" },
+  icons: { icon: { url: "/favicon.svg", type: "image/svg+xml" }, apple: "/apple-touch-icon.png" },
+  openGraph: {
+    siteName: "Promptuary Draw", type: "website", url: "/", title: "Promptuary Draw: architecture diagrams in your browser",
+    description: "6,000 cloud and tech icons, 128 templates, animation and presenting. Private, free, and works offline.",
+    images: [{ url: "/app-icons/icon-512.png", width: 512, height: 512, alt: "The Promptuary Draw logo" }],
+  },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f4f3fa" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
     { media: "(prefers-color-scheme: dark)", color: "#16142a" },
   ],
 };
+
+/**
+ * Sets the saved theme before the first paint, so a dark screen never flashes white. Mirrors
+ * lib/preferences.ts (themes, and light for people from before the System theme) and useSettings.ts.
+ */
+const THEME_SCRIPT = `try{var r=document.documentElement,s=JSON.parse(localStorage.getItem("forgeboard-settings")||"null")||{theme:localStorage.getItem("forgeboard-active-board")?"light":"system"},t=s.theme;
+if(["light","paper","arctic","dark","midnight","carbon"].indexOf(t)<0)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
+var d=t==="dark"||t==="midnight"||t==="carbon";r.dataset.theme=t;r.dataset.base=d?"dark":"light";r.classList.toggle("dark",d);
+if(s.contrast==="more"||(s.contrast!=="normal"&&matchMedia("(prefers-contrast: more)").matches))r.classList.add("high-contrast")}catch(e){}`;
 
 /**
  * Content Security Policy (plan 6, Q6). Everything is same-origin: no network calls
@@ -41,9 +58,10 @@ const CSP = [
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-facet="magenta" className={`${inter.variable} ${mono.variable}`}>
+    <html lang="en" data-facet="magenta" className={`${inter.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <meta httpEquiv="Content-Security-Policy" content={CSP} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         {/* The engine loads its canvas fonts from /fonts/. Unset, it falls back to a public CDN,
             which would break "no network calls". Set before any bundle runs. The larger
             resource-timing buffer lets the offline cache see every file the first visit loaded. */}

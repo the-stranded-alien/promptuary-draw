@@ -45,7 +45,7 @@ import { ResizeHandle } from "./ResizeHandle";
 import type { ImageExportRequest } from "./ImageExportDialog";
 import { copyImage } from "@/lib/imageExport";
 import { Presentation } from "./Presentation";
-import { Toasts, undoLastChange, useToasts } from "./Toasts";
+import { ToastContext, Toasts, undoLastChange, useToasts } from "./Toasts";
 import { Tooltips } from "./Tooltips";
 import { IconStyleContext } from "@/icons";
 import { CanvasHud, useBackdrop } from "./CanvasChrome";
@@ -55,7 +55,11 @@ import Header from "./Header";
 import LibraryPanel from "./LibraryPanel";
 import type { LibraryPanelHandle, LibraryTab } from "./LibraryPanel";
 import SettingsDialog from "./SettingsDialog";
-import type { SettingsTab } from "./SettingsDialog";
+import type { SettingsTab } from "./sections";
+import { WhatsNew } from "./WhatsNew";
+import { PREF_KEYS } from "@/lib/preferences";
+import { MY_ICONS_EVENT } from "@/lib/myIcons";
+import { onOtherTab } from "@/lib/tabs";
 import type { Settings } from "@/lib/preferences";
 import { AIDraftPanel, ReviewPanel } from "./ToolPanels";
 import type { BoardPanel } from "./ToolPanels";
@@ -80,7 +84,7 @@ import { useSettings } from "./useSettings";
 import { useShortcuts } from "./useShortcuts";
 import styles from "./Studio.module.css";
 
-type Confirm = { kind: "delete-board"; id: string; name: string } | { kind: "clear-board" } | null;
+type Confirm = { kind: "clear-board" } | null;
 
 const EXCALIDRAW_UI = {
   canvasActions: {
@@ -136,6 +140,7 @@ export default function Studio() {
     else if (patch.accent) announce(`Accent: ${patch.accent}.`);
   }, [announce, applySettings]);
   const { toasts, notify, dismiss: dismissToast } = useToasts(announce);
+  const toastContext = useMemo(() => ({ toasts, notify, dismiss: dismissToast }), [dismissToast, notify, toasts]);
   const undoAction = useMemo(() => ({ label: "Undo", run: undoLastChange }), []);
   const boards = useBoards(api, notify);
   useDataSafety(boards.boards, boards.saveState.kind !== "loading", notify, () => void boards.exportBackup());
@@ -168,7 +173,26 @@ export default function Studio() {
 
   // ── Preferences ────────────────────────────────────────────────────────────
 
-  useEffect(registerOfflineCache, []);
+  const { flush: flushBoards } = boards;
+  useEffect(() => registerOfflineCache(() => notify("Draw was updated.", { id: "updated", duration: 0, action: { label: "Reload", run: () => void flushBoards().finally(() => location.reload()) } })), [flushBoards, notify]);
+
+  const boardTitle = boards.activeBoard?.name;
+  useEffect(() => { document.title = boardTitle ? `${boardTitle} · Draw` : "Draw"; }, [boardTitle]);
+
+  // Settings, favourites and the library follow changes made in other tabs (boards do in useBoards).
+  const { reload: reloadSettings } = settingsCtl;
+  const { reload: reloadIconPrefs } = iconPrefs;
+  const { reload: reloadLibrary } = library;
+  useEffect(() => {
+    const onStorage = ({ key }: StorageEvent) => {
+      if (key === PREF_KEYS.settings) reloadSettings();
+      else if (key === PREF_KEYS.favoriteIcons || key === PREF_KEYS.recentIcons || key === "forgeboard-usage") reloadIconPrefs();
+      else if (key === PREF_KEYS.libraryItems || key === PREF_KEYS.libraryMeta) reloadLibrary();
+    };
+    window.addEventListener("storage", onStorage);
+    const off = onOtherTab((change) => { if (change === "my-icons") window.dispatchEvent(new Event(MY_ICONS_EVENT)); });
+    return () => { window.removeEventListener("storage", onStorage); off(); };
+  }, [reloadIconPrefs, reloadLibrary, reloadSettings]);
 
   // Boards store their own drawing defaults; re-apply the chosen ones after each board loads.
   const activeBoardId = boards.activeBoard?.id;
@@ -321,7 +345,7 @@ export default function Studio() {
       onCaptureKit: (name: string) => {
         const editor = apiRef.current;
         if (!editor) return null;
-        if (!editor.getSceneElements().some((element) => !element.isDeleted)) { notify("Draw something first: a kit is taken from the board's colors and fonts."); return null; }
+        if (!editor.getSceneElements().some((element) => !element.isDeleted)) { notify("Draw something first: a kit is taken from the board's colours and fonts."); return null; }
         return kitFromBoard(editor.getSceneElements(), editor.getAppState().viewBackgroundColor, name);
       },
     };
@@ -453,16 +477,19 @@ export default function Studio() {
     onCopyPng: () => void runExport("clipboard"),
     onFind: () => setPanel("find"),
     onToggleFocus: toggleFocus,
+    onHelp: () => setPanel("help"),
   });
 
   const initialData = useMemo(() => ({ libraryItems: loadSavedLibrary() }), []);
 
   return (
     <IconStyleContext.Provider value={base === "dark" ? "filled" : "two-tone"}>
+    <ToastContext.Provider value={toastContext}>
     <div className={styles.app} data-presenting={presenting || undefined} data-focus={focus || undefined}
       style={layout.libraryWidth ? { ["--fb-library-w" as string]: `${layout.libraryWidth}px` } : undefined}>
       <div className="visually-hidden" role="status" aria-live="polite">{announcement}</div>
-      <Toasts toasts={toasts} dismiss={dismissToast} />
+      <Toasts />
+      <h1 className="visually-hidden">Draw{boardTitle ? `: ${boardTitle}` : ""}</h1>
       <Tooltips />
       <Header
         settings={settings}
@@ -483,7 +510,7 @@ export default function Studio() {
         onPresent={() => present()}
         onInsertLegend={() => void addLegend()}
         onExportFrames={() => setExportFramesOpen(true)}
-        onDeleteBoard={(id) => setConfirm({ kind: "delete-board", id, name: boards.boards.find((board) => board.id === id)?.name ?? "this board" })}
+        onDeleteBoard={(id) => void boards.remove(id)}
         onImport={openImport}
         onExport={(format) => void runExport(format)}
         onViewChange={changeView}
@@ -602,7 +629,7 @@ export default function Studio() {
         onBrowseTemplates={() => { setGalleryOpen(false); setTemplatesOpen(true); }}
         onRename={(id, name) => void boards.rename(id, name)}
         onDuplicate={(id) => void boards.duplicate(id)}
-        onDelete={(id) => setConfirm({ kind: "delete-board", id, name: boards.boards.find((board) => board.id === id)?.name ?? "this board" })}
+        onDelete={(id) => void boards.remove(id)}
         onSetTags={(id, tags) => void boards.setTags(id, tags)}
       />
       {api && (
@@ -614,6 +641,7 @@ export default function Studio() {
       <ManageLibraryDialog open={manageLibraryOpen} onOpenChange={setManageLibraryOpen} library={library} insertStyle={insertStyle} base={base} />
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} commands={commands} />
       <OnboardingTour />
+      <WhatsNew covered={panel !== null} onSeeAll={() => openSettings("versions")} />
 
       <SettingsDialog
         open={settingsDialog.open}
@@ -623,22 +651,20 @@ export default function Studio() {
         settings={settingsCtl}
         saveState={boards.saveState}
         boardCount={boards.boards.length}
-        onExportBackup={() => void boards.exportBackup()}
+        onExportBackup={boards.exportBackup}
+        onDeleteAll={() => void boards.removeAll()}
         onImportBackup={() => backupInputRef.current?.click()}
       />
       </ErrorBoundary>
 
       <ConfirmDialog
         open={confirm !== null}
-        title={confirm?.kind === "delete-board" ? `Delete “${confirm.name}”?` : `Clear “${activeBoardName}”?`}
-        message={confirm?.kind === "delete-board"
-          ? `“${confirm.name}” and its saved versions will be removed from this browser. This can't be undone.`
-          : "Everything on this board will be removed. You can undo this until you switch boards or reload."}
-        confirmLabel={confirm?.kind === "delete-board" ? "Delete board" : "Clear board"}
+        title={`Clear “${activeBoardName}”?`}
+        message="Everything on this board will be removed. You can undo this until you switch boards or reload."
+        confirmLabel="Clear board"
         onCancel={() => setConfirm(null)}
         onConfirm={() => {
-          if (confirm?.kind === "delete-board") void boards.remove(confirm.id);
-          else if (confirm?.kind === "clear-board") clearBoard();
+          clearBoard();
           setConfirm(null);
         }}
       />
@@ -651,11 +677,12 @@ export default function Studio() {
         accept=".json,application/json"
         onChange={(event) => {
           const file = event.currentTarget.files?.[0];
-          if (file) void boards.importBackup(file).then(() => { settingsCtl.reload(); iconPrefs.reload(); });
+          if (file) void boards.importBackup(file).then(() => { settingsCtl.reload(); iconPrefs.reload(); library.reload(); });
           event.currentTarget.value = "";
         }}
       />
     </div>
+    </ToastContext.Provider>
     </IconStyleContext.Provider>
   );
 }

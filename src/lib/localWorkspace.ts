@@ -1,5 +1,6 @@
 import { cleanMyIcons, listMyIcons, restoreMyIcons } from "@/lib/myIcons";
 import type { MyIcon } from "@/lib/myIcons";
+import { tellOtherTabs } from "@/lib/tabs";
 
 export type LocalBoard = {
   id: string;
@@ -66,6 +67,8 @@ const ACTIVE_KEY = "forgeboard-active-board";
 const LEGACY_KEY = "draw-excalidraw-scene";
 const DEFAULT_BOARD_ID = "board-default";
 const BACKUP_PREFERENCE_KEYS = [
+  "forgeboard-custom-styles",
+  "forgeboard-usage",
   "forgeboard-favorite-aws-icons",
   "forgeboard-recent-aws-icons",
   "forgeboard-settings",
@@ -164,6 +167,7 @@ export async function saveLocalBoard(board: LocalBoard): Promise<LocalBoard> {
   const database = await openDatabase();
   const savedBoard = await writeOneBoard(database, board);
   database.close();
+  tellOtherTabs("boards");
   return savedBoard;
 }
 
@@ -176,6 +180,19 @@ export async function removeLocalBoard(id: string): Promise<void> {
   });
   database.close();
   localStorage.removeItem(`forgeboard-backup-${id}`);
+  tellOtherTabs("boards");
+}
+
+/** One board as it is stored now, which can be newer than what this tab last saw. */
+export async function getLocalBoard(id: string): Promise<LocalBoard | undefined> {
+  const database = await openDatabase();
+  try {
+    return await new Promise((resolve, reject) => {
+      const request = database.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).get(id);
+      request.onsuccess = () => resolve(request.result as LocalBoard | undefined);
+      request.onerror = () => reject(request.error);
+    });
+  } finally { database.close(); }
 }
 
 export async function listLocalBoards(): Promise<LocalBoard[]> {
@@ -281,6 +298,25 @@ export function mergePreference(key: string, incomingValue: string, currentValue
       return JSON.stringify([...byId.values()]);
     } catch { return null; }
   }
+  if (key === "forgeboard-custom-styles") {
+    // Checked again whenever it is read (customStyles.ts), so merging by id is enough here.
+    try {
+      type Styles = { presets?: { id: string }[]; kits?: { id: string }[] };
+      const incoming = JSON.parse(incomingValue) as Styles;
+      const current = JSON.parse(currentValue ?? "{}") as Styles;
+      const merge = (theirs: { id: string }[] = [], mine: { id: string }[] = []) => [...theirs, ...mine.filter((item) => !theirs.some((entry) => entry.id === item.id))];
+      return JSON.stringify({ presets: merge(incoming.presets, current.presets), kits: merge(incoming.kits, current.kits) });
+    } catch { return null; }
+  }
+  if (key === "forgeboard-usage") {
+    try {
+      const incoming = JSON.parse(incomingValue) as Record<string, unknown>;
+      const merged = JSON.parse(currentValue ?? "{}") as Record<string, number>;
+      if (!incoming || typeof incoming !== "object" || Array.isArray(incoming)) return null;
+      for (const [id, count] of Object.entries(incoming)) if (typeof count === "number") merged[id] = Math.max(merged[id] ?? 0, count);
+      return JSON.stringify(merged);
+    } catch { return null; }
+  }
   if (key === "forgeboard-library-meta") {
     try {
       const incoming: unknown = JSON.parse(incomingValue);
@@ -299,6 +335,7 @@ export async function importLocalWorkspaceBackup(source: string): Promise<{ boar
   const boards = [...incoming, ...currentBoards].sort((left, right) => right.updatedAt - left.updatedAt);
   await writeBoards(database, boards);
   database.close();
+  tellOtherTabs("boards");
 
   const oldActive = (backup.boards ?? []).findIndex((board) => board.id === backup.activeBoardId);
   const activeBoardId = incoming[oldActive >= 0 ? oldActive : 0].id;

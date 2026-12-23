@@ -76,6 +76,10 @@
 }
 .dialogIcon[data-tone="danger"] { color: var(--fb-danger); background: var(--fb-danger-soft); }
 .dialogTitle { margin: 0; font-family: var(--fb-display); font-size: var(--fb-fs-xl); font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+.dialogHeader[data-compact] { padding: 14px 14px 12px 20px; border-bottom: 1px solid var(--fb-border); }
+.dialogHeader[data-compact] + .dialogBody { padding: 0; }
+.dialogHeader[data-compact] .dialogTitle { font-size: 16px; }
+.dialogHeader[data-compact] .dialogDescription { margin-top: 2px; font-size: 12px; }
 .dialogDescription { margin: 4px 0 0; color: var(--fb-text-3); font-size: 13px; line-height: 1.5; }
 .dialogBody { min-height: 0; overflow: auto; padding: 4px 20px 20px; }
 .dialogFooter { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px 14px; background: var(--fb-surface-2); border-top: 1px solid var(--fb-border); border-radius: 0 0 var(--fb-radius-xl) var(--fb-radius-xl); }

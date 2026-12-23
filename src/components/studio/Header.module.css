@@ -2,7 +2,7 @@
   height: var(--fb-header-h);
   flex: none;
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 0 8px 0 8px;
+  padding: 0 16px;
   background: var(--fb-surface);
   border-bottom: 1px solid var(--fb-border);
   position: relative; z-index: 5;
@@ -16,10 +16,10 @@
 .left { flex: 1; }
 .right { flex: none; gap: 6px; }
 
-/* Lock-up: mark + Promptuary (700, -0.03em, text-1) + product name (500, text-3). */
-.brand { display: flex; align-items: center; gap: 8px; padding: 0 4px 0 6px; font-family: var(--fb-display); font-weight: 700; font-size: 15px; letter-spacing: -.03em; color: var(--fb-text); }
+/* Lock-up: the mark, Promptuary (700, -0.03em), then the app's name (500) in the accent. */
+.brand { flex: none; display: flex; align-items: center; gap: 9px; padding: 0 4px 0 6px; border-radius: var(--fb-radius-md); text-decoration: none; font-family: var(--fb-display); font-weight: 700; font-size: 16px; letter-spacing: -.03em; color: var(--fb-text); }
 .brand img { flex: none; display: block; }
-.product { font-weight: 500; color: var(--fb-text-3); letter-spacing: -.02em; }
+.product { font-weight: 500; color: var(--fb-accent-text); }
 .slash { color: var(--fb-border-strong); font-size: 18px; font-weight: 300; padding: 0 2px; }
 
 .boardTrigger {
@@ -51,30 +51,15 @@
 .swatch { width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--fb-border-strong); }
 .swatch[data-selected] { box-shadow: 0 0 0 2px var(--fb-surface), 0 0 0 3.5px var(--fb-accent); }
 
-@media (max-width: 1100px) {
-  .commandTrigger span, .commandTrigger kbd { display: none; }
-  .commandTrigger { padding: 0 8px; }
-}
-@media (max-width: 900px) {
-  .save, .slash, .brand span { display: none; }
-  .right > [role="radiogroup"] span { font-size: 11px; }
-}
-@media (max-width: 640px) {
-  .right > [role="radiogroup"], .themeToggle, .collapsible { display: none; }
-  /* Keep the trigger's name for assistive tech when its label is hidden. */
-  .triggerText { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .right { gap: 2px; }
-}
-
 .commandTrigger {
   height: var(--fb-control-h-sm); min-width: 0;
-  display: inline-flex; align-items: center; gap: 8px; padding: 0 6px 0 10px; margin-right: 4px;
+  display: inline-flex; align-items: center; gap: 8px; padding: 0 6px 0 10px; 
   color: var(--fb-text-3); background: var(--fb-surface-2);
   border: 1px solid var(--fb-border); border-radius: var(--fb-radius-sm);
   font-size: 12.5px; cursor: pointer;
   transition: border-color var(--fb-fast), color var(--fb-fast), background-color var(--fb-fast);
 }
-.commandTrigger span { width: 150px; text-align: left; }
+.commandTrigger .triggerText { width: 124px; text-align: left; }
 .commandTrigger:hover { color: var(--fb-text); border-color: var(--fb-accent-ring); background: var(--fb-surface); }
 .commandTrigger kbd {
   font: 600 10.5px/1 var(--fb-font); padding: 3px 5px; color: var(--fb-text-3);
@@ -99,3 +84,20 @@
 .saveAgo::before { content: "·"; margin: 0 4px; }
 .swatch[data-pattern="dots"] { background: radial-gradient(circle, #9aa1ad 1px, transparent 1.3px) 0 0 / 5px 5px, #fff; }
 .swatch[data-pattern="blueprint"] { background: linear-gradient(#b7cdee 1px, transparent 1px) 0 0 / 5px 5px, linear-gradient(90deg, #b7cdee 1px, transparent 1px) 0 0 / 5px 5px, #eef4fd; }
+
+/* The palette button is an icon where space is tight; its words stay as its name. */
+@media (max-width: 1340px) {
+  .commandTrigger { width: var(--fb-control-h); height: var(--fb-control-h); justify-content: center; padding: 0; background: transparent; border-color: transparent; border-radius: 999px; }
+  .commandTrigger kbd { display: none; }
+  .commandTrigger .triggerText { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (max-width: 1100px) { .family, .slash { display: none; } }
+@media (max-width: 900px) { .save { display: none; } }
+/* Below 760px: the main action, search, More, Settings and Help. The rest is in ⌘K and Settings. */
+@media (max-width: 760px) {
+  .header { padding: 0 12px; gap: 6px; }
+  .right { gap: 2px; }
+  .right > [role="radiogroup"], .themeToggle, .collapsible { display: none; }
+}
+@media (max-width: 480px) { .viewMenu { display: none; } }
+@media (max-width: 360px) { .header { padding: 0 6px; } .brand { padding: 0 2px; } .brand > span { display: none; } }

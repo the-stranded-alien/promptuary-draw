@@ -1,7 +1,7 @@
 "use client";
 
 // A first-run tour of three short steps: library, palette, and export. It can be skipped,
-// and replayed from Settings → Behavior. It never blocks the canvas.
+// and replayed from Settings → Features. It never blocks the canvas.
 
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { X } from "@/icons";
@@ -13,7 +13,7 @@ export const TOUR_EVENT = "forgeboard:tour";
 const mod = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl+";
 
 const STEPS = [
-  { target: "library", title: "Your library", body: "Cloud icons, shapes, logos, and templates. Click to add at the center, or drag onto the canvas. Press / to search." },
+  { target: "library", title: "Your library", body: "Cloud icons, shapes, logos, and templates. Click to add at the centre, or drag onto the canvas. Press / to search." },
   { target: "palette", title: "Search everything", body: `${mod}K runs any action, finds icons and boards, and turns text into a diagram.` },
   { target: "export", title: "Share your work", body: "Export a PNG or SVG, frames as a PDF, or Mermaid and diagrams.net files. Boards save automatically in this browser." },
 ] as const;

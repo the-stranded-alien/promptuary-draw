@@ -4,15 +4,17 @@
 
 import { useRef, useState } from "react";
 import { Upload, X } from "@/icons";
-import { addMyIcons, removeMyIcon, ACCEPTED_TYPES, MAX_ICON_BYTES } from "@/lib/myIcons";
+import { addMyIcons, removeMyIcon, restoreMyIcons, ACCEPTED_TYPES, MAX_ICON_BYTES } from "@/lib/myIcons";
 import type { PackIcon } from "@/lib/iconPacks";
 import { Button } from "../ui";
+import { useNotify } from "../Toasts";
 import { Empty, IconGrid, Section } from "./parts";
 import styles from "../LibraryPanel.module.css";
 
 export function MyIcons({ icons, tile }: { icons: PackIcon[] | undefined; tile: (icon: PackIcon) => React.ReactNode }) {
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
+  const notify = useNotify();
   const [status, setStatus] = useState("");
 
   const add = async (files: File[]) => {
@@ -26,6 +28,11 @@ export function MyIcons({ icons, tile }: { icons: PackIcon[] | undefined; tile: 
     } catch {
       setStatus("Couldn't save the icons. Storage may be full or blocked.");
     }
+  };
+
+  const remove = async (id: string) => {
+    const icon = await removeMyIcon(id);
+    if (icon) notify(`Removed “${icon.name}”`, { action: { label: "Undo", run: () => void restoreMyIcons([icon]) } });
   };
 
   return (
@@ -51,7 +58,7 @@ export function MyIcons({ icons, tile }: { icons: PackIcon[] | undefined; tile: 
           <IconGrid icons={icons} render={(icon) => (
             <div key={icon.id} className={styles.mine}>
               {tile(icon)}
-              <button type="button" className={styles.mineRemove} aria-label={`Remove ${icon.name}`} data-tooltip="Remove from my icons" onClick={() => void removeMyIcon(icon.id)}>
+              <button type="button" className={styles.mineRemove} aria-label={`Remove ${icon.name}`} data-tooltip="Remove from my icons" onClick={() => void remove(icon.id)}>
                 <X size={11} />
               </button>
             </div>

@@ -1,18 +1,17 @@
 "use client";
 
 // Help (plan 6, Q4): getting started, shortcuts, import, export, animation, licensing,
-// and What's new from the CHANGELOG (public/whats-new.json, written at build time).
+// and What's new (lib/releases.ts).
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { LifeBuoy, Search } from "@/icons";
 import { FloatingPanel } from "./ToolPanels";
-import { SHORTCUTS } from "./SettingsDialog";
+import { MOD as mod } from "@/lib/platform";
+import { RELEASES, releaseDay } from "@/lib/releases";
+import { SHORTCUTS } from "./sections";
 import styles from "./HelpPanel.module.css";
 
-type Release = { version: string; date: string; sections: { title: string; items: string[] }[] };
 type Topic = { id: string; title: string; body: React.ReactNode; text: string };
-
-const mod = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl";
 
 const TOPICS: { id: string; title: string; points: string[] }[] = [
   { id: "start", title: "Getting started", points: [
@@ -30,13 +29,25 @@ const TOPICS: { id: string; title: string; points: string[] }[] = [
     "Export → Image saves PNG or SVG for the board, the selection or one frame.",
     "Animated export saves an animated SVG, a GIF or a WebM video of connector flow.",
     "Export frames saves every frame as a PDF or a set of images.",
-    `Save a .pdraw file (${mod} S) to keep an editable copy, and back up every board from Settings → Data.`,
+    `Save a .pdraw file (${mod} S) to keep an editable copy, and back up every board from Settings → Storage.`,
   ] },
   { id: "animation", title: "Animation", points: [
     "Select an arrow and choose Flow to animate dashes, dots, a pulse or particles along it.",
     "View → Play animations previews flow while you edit. Presenting always plays it.",
     "Step-by-step build reveals the board in order: by numbered steps, by frame, or in a custom order.",
     "Presenting offers zoom, slide and fade transitions. With reduced motion, flow is drawn as a still pattern.",
+  ] },
+  { id: "storage", title: "Storage and backup", points: [
+    "Boards, versions, saved shapes and your icons are kept in this browser only.",
+    "Settings → Storage shows the space used, backs everything up to one file, and restores it as copies.",
+    "A board open in two tabs stays the same in both. If both changed the same shape, the later change wins.",
+    "Deleted a board, a version, a saved shape or an icon? Choose Undo in the message that appears.",
+    "Version history (board menu) brings back an earlier state of a board.",
+  ] },
+  { id: "settings", title: "Settings and install", points: [
+    "Settings → Appearance has themes, accents, high contrast, density and corners.",
+    "Settings → Features hides AI features, the empty-board guide and the question before clearing a board.",
+    "Settings → App installs Draw in its own window. It opens without a connection after the first visit.",
   ] },
   { id: "licensing", title: "Licensing", points: [
     "Your diagrams are yours. Cloud provider icons follow each provider's terms and must not be modified.",
@@ -47,12 +58,6 @@ const TOPICS: { id: string; title: string; points: string[] }[] = [
 
 export function HelpPanel({ onClose, onOpenPalette }: { onClose: () => void; onOpenPalette: () => void }) {
   const [query, setQuery] = useState("");
-  const [releases, setReleases] = useState<Release[] | null>(null);
-  useEffect(() => {
-    let cancelled = false;
-    fetch("/whats-new.json").then((response) => (response.ok ? response.json() : [])).then((data: Release[]) => { if (!cancelled) setReleases(data); }).catch(() => { if (!cancelled) setReleases([]); });
-    return () => { cancelled = true; };
-  }, []);
 
   const topics = useMemo<Topic[]>(() => [
     ...TOPICS.map((topic) => ({
@@ -89,12 +94,10 @@ export function HelpPanel({ onClose, onOpenPalette }: { onClose: () => void; onO
       {!needle && (
         <details className={styles.topic}>
           <summary>What&apos;s new</summary>
-          {releases === null ? <p className={styles.empty}>Loading…</p> : releases.slice(0, 4).map((release) => (
+          {RELEASES.map((release) => (
             <section key={release.version} className={styles.release}>
-              <h3>{release.version === "Unreleased" ? "Coming next" : release.version}{release.date && <span>{release.date}</span>}</h3>
-              {release.sections.map((section) => (
-                <ul key={section.title} className={styles.list}>{section.items.slice(0, 5).map((item) => <li key={item}>{item}</li>)}</ul>
-              ))}
+              <h3>{release.version}<span>{releaseDay(release.date)}</span></h3>
+              <ul className={styles.list}>{release.notes.map((note) => <li key={note}>{note}</li>)}</ul>
             </section>
           ))}
         </details>

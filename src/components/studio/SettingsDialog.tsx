@@ -1,62 +1,34 @@
 "use client";
 
 import * as Tabs from "@radix-ui/react-tabs";
-import {
-  Check, Cloud, Database, Info, Keyboard, MousePointerClick, Paintbrush, PenTool, RotateCcw, Download, HardDrive, Upload,
-} from "@/icons";
-import packageJson from "../../../package.json";
+import { Check, Download, Lock, RotateCcw, Upload } from "@/icons";
 import { CLOUD_ICONS, PROVIDERS } from "@/lib/cloudIcons";
 import { ICON_PACKS } from "@/lib/iconPacks";
 import { useRef, useState } from "react";
 import { accentVariants, normalizeHex } from "@/lib/color";
 import { downloadTextFile } from "@/lib/diagramFormats";
 import { ACCENTS, CANVAS_BACKGROUNDS, THEMES } from "@/lib/preferences";
+import { install, useInstall } from "@/lib/offline";
+import { APP_VERSION, RELEASES, releaseDay } from "@/lib/releases";
 import { exportThemeFile, parseThemeFile } from "@/lib/themeFile";
 import type { Settings } from "@/lib/preferences";
 import { BrandMark } from "./Header";
-import type { SaveState } from "./useBoards";
+import { SECTIONS } from "./sections";
+import type { SettingsTab } from "./sections";
+import { Row } from "./SettingsRow";
+import { StoragePanel } from "./StoragePanel";
+import type { StorageActions } from "./StoragePanel";
 import type { SettingsController } from "./useSettings";
 import { Button, Dialog, Segmented, Switch } from "./ui";
 import { startTour } from "./OnboardingTour";
 import styles from "./SettingsDialog.module.css";
 
-export type SettingsTab = "appearance" | "canvas" | "library" | "behavior" | "data" | "shortcuts" | "about";
-
-const mod = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl";
-
-export const SHORTCUTS: { group: string; items: [string, string][] }[] = [
-  { group: "Workspace", items: [["Command palette", `${mod} K`], ["Search the library", "/"], ["Toggle library", `${mod} \\`], ["Focus mode", `${mod} .`], ["Settings", `${mod} ,`], ["Import a file", `${mod} O`], ["Save a Promptuary Draw file", `${mod} S`], ["Copy as PNG", "⇧ Alt C"]] },
-  { group: "Tools", items: [["Select", "V or 1"], ["Hand (pan)", "H"], ["Rectangle", "R or 2"], ["Diamond", "D or 3"], ["Ellipse", "O or 4"], ["Arrow", "A or 5"], ["Line", "L or 6"], ["Draw", "P or 7"], ["Text", "T or 8"], ["Image", "9"], ["Eraser", "E or 0"], ["Frame", "F"]] },
-  { group: "Editing", items: [["Undo / redo", `${mod} Z / ${mod} ⇧ Z`], ["Duplicate", `${mod} D`], ["Group / ungroup", `${mod} G / ${mod} ⇧ G`], ["Bring forward / send backward", `${mod} ] / ${mod} [`], ["Lock / unlock", `${mod} ⇧ L`], ["Find and replace", `${mod} F`]] },
-  { group: "View", items: [["Zoom to fit", "⇧ 1"], ["Zoom to selection", "⇧ 2"], ["Reset zoom", `${mod} 0`], ["Toggle grid", `${mod} '`], ["Snap to objects", "Alt S"], ["Pan", "Space + drag"]] },
-  { group: "Presenting", items: [["Next frame or step", "→ or Space"], ["Previous", "← or Backspace"], ["First / last", "Home / End"], ["Laser pointer", "L"], ["End", "Esc"]] },
-];
-
-const NAV: { id: SettingsTab; label: string; icon: React.ReactNode }[] = [
-  { id: "appearance", label: "Appearance", icon: <Paintbrush size={15} /> },
-  { id: "canvas", label: "Canvas", icon: <PenTool size={15} /> },
-  { id: "library", label: "Library", icon: <Cloud size={15} /> },
-  { id: "behavior", label: "Behavior", icon: <MousePointerClick size={15} /> },
-  { id: "data", label: "Data & backup", icon: <Database size={15} /> },
-  { id: "shortcuts", label: "Shortcuts", icon: <Keyboard size={15} /> },
-  { id: "about", label: "About", icon: <Info size={15} /> },
-];
-
 const SECTION_KEYS: Partial<Record<SettingsTab, (keyof Settings)[]>> = {
   appearance: ["theme", "accent", "customAccent", "corners", "density", "motion", "contrast"],
   canvas: ["canvasStyle", "font", "arrowType", "strokeWidth", "canvasBackground", "canvasPattern", "showMinimap", "gridOnNewBoards", "snapOnNewBoards"],
-  library: ["provider", "iconSize", "labelIcons", "showRecents", "showClassicShapes", "matchTechLogos"],
-  behavior: ["openLibraryOnStart", "showEmptyGuide", "confirmClear"],
+  library: ["openLibraryOnStart", "provider", "iconSize", "labelIcons", "showRecents", "showClassicShapes", "matchTechLogos"],
+  features: ["hideAi", "showEmptyGuide", "confirmClear"],
 };
-
-function Row({ title, description, children, id }: { title: string; description?: string; children: React.ReactNode; id?: string }) {
-  return (
-    <div className={styles.row}>
-      <div><strong id={id}>{title}</strong>{description && <p>{description}</p>}</div>
-      <div className={styles.control}>{children}</div>
-    </div>
-  );
-}
 
 function SectionHeader({ title, description, onReset }: { title: string; description: string; onReset?: () => void }) {
   return (
@@ -67,31 +39,27 @@ function SectionHeader({ title, description, onReset }: { title: string; descrip
   );
 }
 
-export default function SettingsDialog({ open, tab, onTabChange, onOpenChange, settings: controller, saveState, boardCount, onExportBackup, onImportBackup }: {
+export default function SettingsDialog({ open, tab, onTabChange, onOpenChange, settings: controller, ...storage }: {
   open: boolean;
   tab: SettingsTab;
   onTabChange: (tab: SettingsTab) => void;
   onOpenChange: (open: boolean) => void;
   settings: SettingsController;
-  saveState: SaveState;
-  boardCount: number;
-  onExportBackup: () => void;
-  onImportBackup: () => void;
-}) {
+} & StorageActions) {
   const { settings, update, reset } = controller;
   const resetSection = (section: SettingsTab) => () => reset(SECTION_KEYS[section] ?? []);
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title="Settings" width={760}>
+    <Dialog open={open} onOpenChange={onOpenChange} title="Settings" description="Saved in this browser." compact width={760}>
       <Tabs.Root value={tab} onValueChange={(value) => onTabChange(value as SettingsTab)} className={styles.root} orientation="vertical">
         <Tabs.List className={styles.nav} aria-label="Settings sections">
-          {NAV.map((item) => (
-            <Tabs.Trigger key={item.id} value={item.id} className={styles.navItem}>{item.icon}{item.label}</Tabs.Trigger>
+          {SECTIONS.map(({ id, label, icon: Icon }) => (
+            <Tabs.Trigger key={id} value={id} className={styles.navItem}><Icon size={16} />{label}</Tabs.Trigger>
           ))}
         </Tabs.List>
 
         <Tabs.Content value="appearance" className={styles.panel}>
-          <SectionHeader title="Appearance" description="How Promptuary Draw looks on this device." onReset={resetSection("appearance")} />
+          <SectionHeader title="Appearance" description="How Draw looks on this device." onReset={resetSection("appearance")} />
           <div className={styles.block}>
             <strong className={styles.blockTitle}>Theme</strong>
             <div className={styles.themeGrid} role="radiogroup" aria-label="Theme">
@@ -121,8 +89,8 @@ export default function SettingsDialog({ open, tab, onTabChange, onOpenChange, s
             </div>
           </div>
           <div className={styles.block}>
-            <strong className={styles.blockTitle}>Accent color</strong>
-            <div className={styles.accents} role="radiogroup" aria-label="Accent color">
+            <strong className={styles.blockTitle}>Accent colour</strong>
+            <div className={styles.accents} role="radiogroup" aria-label="Accent colour">
               {ACCENTS.map((accent) => (
                 <button key={accent.id} type="button" role="radio" aria-checked={settings.accent === accent.id} className={styles.accent} onClick={() => update({ accent: accent.id })}>
                   <i style={{ background: `linear-gradient(135deg, ${accent.color}, ${accent.color2})` }} />
@@ -173,12 +141,13 @@ export default function SettingsDialog({ open, tab, onTabChange, onOpenChange, s
               ))}
             </div>
           </Row>
-          <Row title="Show grid on new boards" id="grid-new"><Switch label="Show grid on new boards" checked={settings.gridOnNewBoards} onChange={(gridOnNewBoards) => update({ gridOnNewBoards })} /></Row>
+          <Row title="Show grid on new boards"><Switch label="Show grid on new boards" checked={settings.gridOnNewBoards} onChange={(gridOnNewBoards) => update({ gridOnNewBoards })} /></Row>
           <Row title="Snap to objects on new boards"><Switch label="Snap to objects on new boards" checked={settings.snapOnNewBoards} onChange={(snapOnNewBoards) => update({ snapOnNewBoards })} /></Row>
         </Tabs.Content>
 
         <Tabs.Content value="library" className={styles.panel}>
           <SectionHeader title="Library" description="Cloud icons and how they're added to the canvas." onReset={resetSection("library")} />
+          <Row title="Open the library on start" description="On small screens the library always starts closed."><Switch label="Open the library on start" checked={settings.openLibraryOnStart} onChange={(openLibraryOnStart) => update({ openLibraryOnStart })} /></Row>
           <Row title="Default cloud" description="The provider shown first in the Cloud tab. Search always covers all of them.">
             <Segmented label="Default cloud" value={settings.provider} onChange={(provider) => update({ provider })} options={PROVIDERS.map((provider) => ({ value: provider.id, label: provider.label }))} />
           </Row>
@@ -191,51 +160,46 @@ export default function SettingsDialog({ open, tab, onTabChange, onOpenChange, s
           <Row title="Classic shapes" description="List the earlier shape drawings beside the core shapes. Boards that use them are unaffected either way."><Switch label="Classic shapes" checked={settings.showClassicShapes} onChange={(showClassicShapes) => update({ showClassicShapes })} /></Row>
         </Tabs.Content>
 
-        <Tabs.Content value="behavior" className={styles.panel}>
-          <SectionHeader title="Behavior" description="How the workspace responds as you work." onReset={resetSection("behavior")} />
-          <Row title="Open the library on start" description="On small screens the library always starts closed."><Switch label="Open the library on start" checked={settings.openLibraryOnStart} onChange={(openLibraryOnStart) => update({ openLibraryOnStart })} /></Row>
+        <Tabs.Content value="features" className={styles.panel}>
+          <SectionHeader title="Features" description="Turn parts of Draw on or off." onReset={resetSection("features")} />
+          <Row title="Hide AI features" description="Removes “Draft with on-device AI” from the menus. Everything else works without AI."><Switch label="Hide AI features" checked={settings.hideAi} onChange={(hideAi) => update({ hideAi })} /></Row>
           <Row title="Show the empty-board guide" description="Quick actions on a blank board."><Switch label="Show the empty-board guide" checked={settings.showEmptyGuide} onChange={(showEmptyGuide) => update({ showEmptyGuide })} /></Row>
-          <Row title="Welcome tour" description="A three-step tour of the library, the command palette, and export."><Button size="sm" variant="secondary" onClick={() => { onOpenChange(false); window.setTimeout(startTour, 200); }}>Replay tour</Button></Row>
           <Row title="Confirm before clearing a board"><Switch label="Confirm before clearing a board" checked={settings.confirmClear} onChange={(confirmClear) => update({ confirmClear })} /></Row>
+          <Row title="Welcome tour" description="Three short steps: the library, the command palette, and export."><Button size="sm" variant="secondary" onClick={() => { onOpenChange(false); window.setTimeout(startTour, 200); }}>Replay tour</Button></Row>
         </Tabs.Content>
 
-        <Tabs.Content value="data" className={styles.panel}>
-          <SectionHeader title="Data & backup" description="Everything stays in this browser." />
-          <div className={styles.callout}>
-            <HardDrive size={16} />
-            <p>Boards and preferences are stored only in this browser. Nothing is uploaded. Clearing site data removes them, so download a backup regularly.</p>
-          </div>
-          <Row title={`${boardCount} board${boardCount === 1 ? "" : "s"} on this device`}
-            description={saveState.kind === "error" ? "The last change couldn't be saved." : saveState.at ? `Last saved ${new Date(saveState.at).toLocaleString()}` : "Saved automatically as you work."}>
-            <span />
-          </Row>
-          <Row title="Workspace backup" description="One file with every board, recent versions, saved shapes, and settings. Importing adds boards as copies and never overwrites.">
-            <div className={styles.actions}>
-              <Button onClick={onImportBackup}><Upload size={14} />Import</Button>
-              <Button variant="primary" onClick={onExportBackup}><Download size={14} />Download</Button>
-            </div>
-          </Row>
+        <Tabs.Content value="storage" className={styles.panel}>
+          <SectionHeader title="Storage" description="What Draw keeps in this browser." />
+          <StoragePanel {...storage} />
         </Tabs.Content>
 
-        <Tabs.Content value="shortcuts" className={styles.panel}>
-          <SectionHeader title="Keyboard shortcuts" description={`Press ${mod} K anywhere to search every action.`} />
-          <div className={styles.shortcutColumns}>
-            {SHORTCUTS.map((group) => (
-              <section key={group.group} className={styles.shortcutGroup}>
-                <h4>{group.group}</h4>
-                <dl>
-                  {group.items.map(([label, keys]) => <div key={label}><dt>{label}</dt><dd><kbd>{keys}</kbd></dd></div>)}
-                </dl>
-              </section>
-            ))}
-          </div>
+        <Tabs.Content value="app" className={styles.panel}>
+          <SectionHeader title="App" description="Install Draw to open it in its own window. It works offline either way." />
+          <InstallPanel />
+        </Tabs.Content>
+
+        <Tabs.Content value="versions" className={styles.panel}>
+          <SectionHeader title="Versions" description={`You have ${APP_VERSION}.`} />
+          {RELEASES.map((release) => (
+            <section key={release.version} className={styles.release}>
+              <h4>{release.version} · {release.title}</h4>
+              <time dateTime={release.date}>{releaseDay(release.date)}</time>
+              <ul>{release.notes.map((note) => <li key={note}>{note}</li>)}</ul>
+            </section>
+          ))}
+          <p className={styles.result}><a href="https://github.com/the-stranded-alien/promptuary-draw/blob/main/CHANGELOG.md" target="_blank" rel="noreferrer">Every change in detail, on GitHub</a></p>
         </Tabs.Content>
 
         <Tabs.Content value="about" className={styles.panel}>
           <div className={styles.about}>
             <BrandMark size={44} />
-            <div><strong>Promptuary Draw</strong><p>Version {packageJson.version} · Architecture diagrams that stay on your device.</p></div>
+            <div><strong>Promptuary Draw</strong><p>Version {APP_VERSION}. Architecture diagrams with cloud icons, templates and animation, in your browser.</p></div>
           </div>
+          <p className={styles.private}><Lock size={14} />Runs on your device. Nothing is uploaded.</p>
+          <p className={styles.aboutLinks}>
+            <a href="https://promptuary.in" target="_blank" rel="noreferrer">More Promptuary apps</a>
+            <a href="https://github.com/the-stranded-alien/promptuary-draw" target="_blank" rel="noreferrer">Source on GitHub</a>
+          </p>
           <dl className={styles.facts}>
             {PROVIDERS.map((provider) => (
               <div key={provider.id}>
@@ -246,14 +210,29 @@ export default function SettingsDialog({ open, tab, onTabChange, onOpenChange, s
             {ICON_PACKS.filter((pack) => pack.id !== "mine").map((pack) => (
               <div key={pack.id}>
                 <dt>{pack.label}</dt>
-                <dd>{pack.source}. License: {pack.license}.<small>{pack.terms}</small></dd>
+                <dd>{pack.source}. Licence: {pack.license}.<small>{pack.terms}</small></dd>
               </div>
             ))}
-            <div><dt>Licenses</dt><dd><a href="/third-party-notices.txt" target="_blank" rel="noreferrer">Open-source and icon notices</a></dd></div>
+            <div><dt>Licences</dt><dd><a href="/third-party-notices.txt" target="_blank" rel="noreferrer">Open-source and icon notices</a></dd></div>
           </dl>
         </Tabs.Content>
       </Tabs.Root>
     </Dialog>
+  );
+}
+
+function InstallPanel() {
+  const state = useInstall();
+  return (
+    <>
+      <div className={styles.about}>
+        <BrandMark size={40} />
+        <div><strong>Draw</strong><p>Version {APP_VERSION}</p></div>
+        {state === "installed" && <span className={styles.done}><Check size={14} />Installed</span>}
+        {state === "available" && <Button variant="primary" onClick={() => void install()}>Install</Button>}
+      </div>
+      {state === "unavailable" && <p className={styles.result}>This browser doesn’t offer installing from here. In Chrome or Edge, use the install icon in the address bar. In Safari, choose File → Add to Dock on a Mac, or Share → Add to Home Screen on iPhone and iPad.</p>}
+    </>
   );
 }
 
@@ -271,7 +250,7 @@ function CustomAccent({ color, onChange }: { color: string; onChange: (color: st
   const adjusted = [variants.light.accent !== color && `${variants.light.accent} on light themes`, variants.dark.accent !== color && `${variants.dark.accent} on dark themes`].filter(Boolean);
   return (
     <div className={styles.customAccent}>
-      <input type="color" value={color} onChange={(event) => onChange(event.target.value)} aria-label="Custom accent color" className={styles.colorInput} />
+      <input type="color" value={color} onChange={(event) => onChange(event.target.value)} aria-label="Custom accent colour" className={styles.colorInput} />
       <input
         className={styles.hexInput}
         value={draft}

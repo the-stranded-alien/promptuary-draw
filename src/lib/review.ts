@@ -50,7 +50,7 @@ export function reviewArchitecture(allElements: readonly ExcalidrawElement[]): R
   if (elements.length < 3) add("general", "scope", "Add a title, scope, and system boundary before reviewing.");
   if (publicEdge && !providers.length && !has(/waf|firewall|security group|network acl|shield|armor|\bnsg\b/)) add("general", "edge", "A public edge is shown, but no WAF, firewall, or network access control.", publicPattern);
   if (storagePattern.test(fullText) && !hasRecovery) add("general", "recovery", "A stateful service has no visible backup, replica, standby, or failover path.", storagePattern);
-  if (hasApi && !hasAuth) add("general", "auth", "An API or load balancer is shown without an authentication or authorization control.", /api gateway|rest api|http api|alb|load balanc|api management|apim|apigee|application gateway|front door/i);
+  if (hasApi && !hasAuth) add("general", "auth", "An API or load balancer is shown without an authentication or authorisation control.", /api gateway|rest api|http api|alb|load balanc|api management|apim|apigee|application gateway|front door/i);
   if (!hasBoundaries) add("general", "boundaries", "Mark the account, subscription, project, region, network, or trust boundaries that affect ownership and security.");
   if (!arrows.length) add("general", "flows", "Add connectors to show the main request and data paths.");
   else if (labeledArrows.length < arrows.length) add("general", "labels", `${arrows.length - labeledArrows.length} of ${arrows.length} connectors have no label. Note protocols and trust-boundary crossings.`);

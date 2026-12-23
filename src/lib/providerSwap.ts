@@ -161,6 +161,6 @@ export function describeSwap(result: SwapResult, target: Provider): string {
   if (result.swapped) parts.push(`Swapped ${result.swapped} icon${result.swapped === 1 ? "" : "s"} to ${name}.`);
   else parts.push(`No icons in the ${result.scope} to swap to ${name}.`);
   if (result.unmatched.length) parts.push(`No ${name} match for ${result.unmatched.slice(0, 3).join(", ")}${result.unmatched.length > 3 ? ` and ${result.unmatched.length - 3} more` : ""}.`);
-  if (result.untagged) parts.push(`${result.untagged} image${result.untagged === 1 ? " was" : "s were"} not recognized.`);
+  if (result.untagged) parts.push(`${result.untagged} image${result.untagged === 1 ? " was" : "s were"} not recognised.`);
   return parts.join(" ");
 }

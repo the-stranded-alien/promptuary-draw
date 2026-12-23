@@ -80,7 +80,7 @@ const AWS_STARTERS: StarterTemplate[] = [
   {
     id: "aws-data-lake",
     name: "AWS • Data lake and analytics",
-    description: "Ingest, catalog, query, and visualize data in separate lake zones.",
+    description: "Ingest, catalog, query, and visualise data in separate lake zones.",
     shapes: [
       box("Data Sources", 40, 210, "#dbeafe", "ellipse"), box("Kinesis / Firehose", 265, 210, "#fff3bf"),
       ...boundary("Amazon S3 • Data Lake", 520, 65, 460, 360),
@@ -95,7 +95,7 @@ const AWS_STARTERS: StarterTemplate[] = [
   {
     id: "aws-org-foundation",
     name: "AWS • Multi-account foundation",
-    description: "Organization, governed workload accounts, and centralized security.",
+    description: "Organization, governed workload accounts, and centralised security.",
     shapes: [
       box("AWS Organizations", 450, 40, "#ffe3e3"), box("Control Tower", 450, 145, "#ffe3e3"),
       ...boundary("AWS Organization", 100, 260, 1000, 400),
@@ -432,7 +432,7 @@ const MORE_AWS: StarterTemplate[] = [
   },
   {
     id: "aws-cost-batch",
-    name: "AWS • Cost-optimized batch",
+    name: "AWS • Cost-optimised batch",
     description: "Step Functions orchestrating AWS Batch on Spot capacity, with S3 in and out and cost guardrails.",
     category: "Data",
     shapes: [

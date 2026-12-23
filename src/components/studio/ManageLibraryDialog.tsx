@@ -41,7 +41,7 @@ export function ManageLibraryDialog({ open, onOpenChange, library, insertStyle, 
       open={open}
       onOpenChange={onOpenChange}
       title="Manage library"
-      description="Name, organize, and reorder the shapes you've saved. Changes apply right away."
+      description="Name, organise, and reorder the shapes you've saved. Changes apply right away."
       width={640}
       footer={(
         <>

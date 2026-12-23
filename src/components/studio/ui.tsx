@@ -7,6 +7,7 @@ import { forwardRef } from "react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import * as RadixDialog from "@radix-ui/react-dialog";
 import { AlertTriangle, Check, X } from "@/icons";
+import { Toasts } from "./Toasts";
 import styles from "./ui.module.css";
 
 const cx = (...names: (string | false | null | undefined)[]) => names.filter(Boolean).join(" ");
@@ -98,10 +99,12 @@ export const MenuGroup = DropdownMenu.Group;
 
 // ── Dialog ───────────────────────────────────────────────────────────────────
 
-export function Dialog({ open, onOpenChange, title, description, children, width = 560, footer, icon, tone }: {
+export function Dialog({ open, onOpenChange, title, description, children, width = 560, footer, icon, tone, compact }: {
   open: boolean;
   /** A small icon beside the title. */
   icon?: React.ReactNode;
+  /** A small title, as in Settings. */
+  compact?: boolean;
   /** "danger" tints the icon for destructive confirmations. */
   tone?: "default" | "danger";
   onOpenChange: (open: boolean) => void;
@@ -116,7 +119,7 @@ export function Dialog({ open, onOpenChange, title, description, children, width
       <RadixDialog.Portal>
         <RadixDialog.Overlay className={styles.overlay} />
         <RadixDialog.Content className={styles.dialog} style={{ width: `min(${width}px, calc(100vw - 32px))` }} {...(description ? {} : { "aria-describedby": undefined })}>
-          <header className={styles.dialogHeader}>
+          <header className={styles.dialogHeader} data-compact={compact || undefined}>
             {icon && <span className={styles.dialogIcon} data-tone={tone} aria-hidden>{icon}</span>}
             <div className={styles.dialogHeading}>
               <RadixDialog.Title className={styles.dialogTitle}>{title}</RadixDialog.Title>
@@ -126,6 +129,7 @@ export function Dialog({ open, onOpenChange, title, description, children, width
           </header>
           <div className={styles.dialogBody}>{children}</div>
           {footer && <footer className={styles.dialogFooter}>{footer}</footer>}
+          <Toasts inDialog />
         </RadixDialog.Content>
       </RadixDialog.Portal>
     </RadixDialog.Root>
@@ -133,11 +137,13 @@ export function Dialog({ open, onOpenChange, title, description, children, width
 }
 
 /** A confirmation dialog for destructive actions. */
-export function ConfirmDialog({ open, title, message, confirmLabel, onConfirm, onCancel }: {
+export function ConfirmDialog({ open, title, message, confirmLabel, extra, onConfirm, onCancel }: {
   open: boolean;
   title: string;
   message: string;
   confirmLabel: string;
+  /** Another button, such as "Back up first". */
+  extra?: React.ReactNode;
   onConfirm: () => void;
   onCancel: () => void;
 }) {
@@ -149,7 +155,7 @@ export function ConfirmDialog({ open, title, message, confirmLabel, onConfirm, o
       width={420}
       icon={<AlertTriangle size={16} />}
       tone="danger"
-      footer={<><Button onClick={onCancel}>Cancel</Button><Button variant="danger" onClick={onConfirm}>{confirmLabel}</Button></>}
+      footer={<>{extra}<Button autoFocus onClick={onCancel}>Cancel</Button><Button variant="danger" onClick={onConfirm}>{confirmLabel}</Button></>}
     >
       <p className={styles.confirmText}>{message}</p>
     </Dialog>

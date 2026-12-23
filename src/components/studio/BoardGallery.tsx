@@ -92,14 +92,14 @@ export function BoardGallery(props: Props) {
                   onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); if (event.key === "Escape") setEditing(null); }}
                 />
               ) : (
-                <strong className={styles.name} title={board.name}>{board.name}</strong>
+                <strong className={styles.name} data-tooltip={board.name}>{board.name}</strong>
               )}
               <Menu align="end" width={200} trigger={<IconButton label={`More actions for ${board.name}`}><MoreHorizontal size={15} /></IconButton>}>
                 <MenuItem icon={<PenLine size={14} />} onSelect={() => setTimeout(() => setEditing({ id: board.id, field: "name" }), 0)}>Rename</MenuItem>
                 <MenuItem icon={<Tag size={14} />} onSelect={() => setTimeout(() => setEditing({ id: board.id, field: "tags" }), 0)}>Edit tags</MenuItem>
                 <MenuItem icon={<Copy size={14} />} onSelect={() => props.onDuplicate(board.id)}>Duplicate</MenuItem>
                 <MenuSeparator />
-                <MenuItem icon={<Trash2 size={14} />} danger disabled={boards.length < 2} onSelect={() => props.onDelete(board.id)}>Delete…</MenuItem>
+                <MenuItem icon={<Trash2 size={14} />} danger disabled={boards.length < 2} onSelect={() => props.onDelete(board.id)}>Delete</MenuItem>
               </Menu>
             </div>
             <span className={styles.time}>{board.id === activeBoardId ? "Open now · " : ""}{ago(board.updatedAt)}</span>

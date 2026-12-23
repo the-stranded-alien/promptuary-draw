@@ -29,7 +29,7 @@ export function Tooltips() {
     };
     const target = (event: Event) => {
       const el = (event.target as Element | null)?.closest?.("[data-tooltip]");
-      return el && !el.closest("[data-tile]") ? el : null;
+      return el && (el.hasAttribute("data-plain-tooltip") || !el.closest("[data-tile]")) ? el : null;
     };
     const onOver = (event: PointerEvent) => {
       const el = target(event);

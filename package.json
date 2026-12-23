@@ -1,12 +1,12 @@
 {
   "name": "promptuary-draw",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0-rc.2",
   "private": true,
   "scripts": {
-    "predev": "cp THIRD_PARTY_NOTICES.md public/third-party-notices.txt && node scripts/whats-new.mjs",
+    "predev": "cp THIRD_PARTY_NOTICES.md public/third-party-notices.txt",
     "dev": "next dev",
-    "prebuild": "cp THIRD_PARTY_NOTICES.md public/third-party-notices.txt && node scripts/whats-new.mjs",
-    "build": "next build",
+    "prebuild": "cp THIRD_PARTY_NOTICES.md public/third-party-notices.txt",
+    "build": "next build && node scripts/after-build.mjs",
     "start": "next start",
     "lint": "eslint",
     "check:icons": "node scripts/check-icons.mjs",

@@ -175,7 +175,7 @@ function Content({ request, onClose, api, boardName, dark, notify }: { request: 
             </div>
           )}
           <div className={styles.row} hidden={isAnimated && animated.format === "gif"}>
-            <span className={styles.label}><strong>Transparent background</strong><small>For placing on colored slides</small></span>
+            <span className={styles.label}><strong>Transparent background</strong><small>For placing on coloured slides</small></span>
             <Switch checked={transparent} onChange={setTransparent} label="Transparent background" />
           </div>
           <div className={styles.row}>

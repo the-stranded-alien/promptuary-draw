@@ -30,6 +30,13 @@ describe("mergePreference", () => {
     expect(JSON.parse(merged!)).toEqual(["a", "b", "c"]);
   });
 
+  it("adds saved styles without dropping the ones here, and keeps the higher use counts", () => {
+    const styles = mergePreference("forgeboard-custom-styles", JSON.stringify({ presets: [{ id: "a" }], kits: [] }), JSON.stringify({ presets: [{ id: "b" }], kits: [{ id: "k" }] }));
+    expect(JSON.parse(styles!)).toEqual({ presets: [{ id: "a" }, { id: "b" }], kits: [{ id: "k" }] });
+    expect(mergePreference("forgeboard-custom-styles", "{bad", "{}")).toBeNull();
+    expect(JSON.parse(mergePreference("forgeboard-usage", '{"x":2,"y":1}', '{"x":5}')!)).toEqual({ x: 5, y: 1 });
+  });
+
   it("caps recents at 24", () => {
     const many = JSON.stringify(Array.from({ length: 30 }, (_, index) => `icon-${index}`));
     expect(JSON.parse(mergePreference("forgeboard-recent-aws-icons", many, "[]")!)).toHaveLength(24);

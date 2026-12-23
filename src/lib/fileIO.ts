@@ -2,7 +2,7 @@
 // the editor's JSON scene format, so older `.excalidraw` files still open.
 
 import { isNewerFormat, markScene, migrateScene } from "@/lib/sceneFormat";
-import { exportToBlob, exportToClipboard, exportToSvg, restore, serializeAsJSON } from "@excalidraw/excalidraw";
+import { exportToBlob, exportToClipboard, exportToSvg, newElementWith, restore, serializeAsJSON } from "@excalidraw/excalidraw";
 import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import { parseMermaidToExcalidraw } from "@excalidraw/mermaid-to-excalidraw";
 import {
@@ -146,6 +146,25 @@ export async function importIntoBoard(api: ExcalidrawImperativeAPI, file: File, 
 }
 
 /** Loads a serialized scene string into the editor, replacing the current one. */
+/** True while a shape is being drawn, moved or typed in: not a moment to change the scene from outside. */
+export function isEditing(api: ExcalidrawImperativeAPI) {
+  const state = api.getAppState();
+  return state.cursorButton === "down" || Boolean(state.newElement || state.multiElement || state.editingTextElement || state.editingLinearElement || state.resizingElement) || state.selectedElementsAreBeingDragged || state.isResizing || state.isRotating;
+}
+
+/** Brings in changes made in another tab: same view, same selection, and undo keeps working. */
+export function syncSceneInto(api: ExcalidrawImperativeAPI, scene: string) {
+  const restored = restore(migrateScene(JSON.parse(scene || '{"elements":[]}')), api.getAppState(), null);
+  const incoming = new Set(restored.elements.map((element) => element.id));
+  const gone = api.getSceneElementsIncludingDeleted().filter((element) => !incoming.has(element.id)).map((element) => (element.isDeleted ? element : newElementWith(element, { isDeleted: true })));
+  api.addFiles(Object.values(restored.files));
+  api.updateScene({
+    elements: [...restored.elements, ...gone],
+    appState: { viewBackgroundColor: restored.appState.viewBackgroundColor, gridModeEnabled: restored.appState.gridModeEnabled },
+    captureUpdate: "NEVER",
+  });
+}
+
 export function loadSceneInto(api: ExcalidrawImperativeAPI, scene: string, fit = true) {
   if (!scene) {
     api.resetScene();

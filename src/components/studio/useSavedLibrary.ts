@@ -72,13 +72,26 @@ export function useSavedLibrary(apiRef: React.RefObject<ExcalidrawImperativeAPI 
   }, [apiRef, notify]);
 
   const removeSaved = useCallback((id: string) => {
+    const index = savedLibrary.findIndex((item) => item.id === id);
+    const item = savedLibrary[index];
+    const itemMeta = meta[id];
     replaceUserItems((items) => items.filter((item) => item.id !== id));
     setMeta((current) => {
       const next = { ...current };
       delete next[id];
       return next;
     });
-  }, [replaceUserItems, setMeta]);
+    if (item) notify(`Removed “${item.name || "a saved item"}”`, { action: { label: "Undo", run: () => {
+      replaceUserItems((items) => (items.some((entry) => entry.id === id) ? items : [...items.slice(0, index), item, ...items.slice(index)]));
+      if (itemMeta) setMeta((current) => ({ ...current, [id]: itemMeta }));
+    } } });
+  }, [meta, notify, replaceUserItems, savedLibrary, setMeta]);
+
+  /** Reads the library again after another tab changed it, or after a restore. */
+  const reload = useCallback(() => {
+    replaceUserItems(() => loadSavedLibrary());
+    setMetaState(loadMeta());
+  }, [replaceUserItems]);
 
   const renameSaved = useCallback((id: string, name: string) => {
     replaceUserItems((items) => items.map((item) => (item.id === id ? { ...item, name: name.trim() || undefined } : item)));
@@ -98,7 +111,7 @@ export function useSavedLibrary(apiRef: React.RefObject<ExcalidrawImperativeAPI 
       notify("Your library is empty.");
       return;
     }
-    downloadTextFile(`promptuary-draw-library-${new Date().toISOString().slice(0, 10)}${LIBRARY_EXTENSION}`, exportLibraryFile(savedLibrary, meta), "application/json");
+    downloadTextFile(`promptuary-draw-library-${new Date().toLocaleDateString("en-CA")}${LIBRARY_EXTENSION}`, exportLibraryFile(savedLibrary, meta), "application/json");
     notify(`Exported ${savedLibrary.length} saved item${savedLibrary.length === 1 ? "" : "s"}.`);
   }, [meta, notify, savedLibrary]);
 
@@ -114,7 +127,7 @@ export function useSavedLibrary(apiRef: React.RefObject<ExcalidrawImperativeAPI 
     }
   }, [notify, replaceUserItems, savedLibrary, setMeta]);
 
-  return { savedShapes, folders, onLibraryChange, saveSelection, removeSaved, renameSaved, setFolder, moveSaved, exportLibrary, importLibrary };
+  return { savedShapes, folders, onLibraryChange, saveSelection, removeSaved, renameSaved, setFolder, moveSaved, reload, exportLibrary, importLibrary };
 }
 
 export type SavedLibraryController = ReturnType<typeof useSavedLibrary>;

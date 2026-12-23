@@ -115,7 +115,7 @@ export function IconsTab({ needle, query, matches, usage, onInsert }: {
 function Notice() {
   return (
     <p className={styles.attribution}>
-      Tech logos are trademarks of their owners and imply no endorsement; dashed tiles are labeled placeholders for logos that aren’t bundled.
+      Tech logos are trademarks of their owners and imply no endorsement; dashed tiles are labelled placeholders for logos that aren’t bundled.
       Kubernetes icons are Apache-2.0 or CC-BY-4.0, and generic icons are Lucide (ISC). See Settings → About.
     </p>
   );

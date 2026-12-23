@@ -8,16 +8,21 @@ import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import {
   createBoardId, exportLocalWorkspaceBackup, importLocalWorkspaceBackup, loadLocalWorkspace,
   removeLocalBoard, saveLocalBoard, setActiveLocalBoard,
-  cleanTags, pruneSnapshots, LAST_BACKUP_KEY,
+  cleanTags, getLocalBoard, listLocalBoards, pruneSnapshots, LAST_BACKUP_KEY,
 } from "@/lib/localWorkspace";
 import type { LocalBoard } from "@/lib/localWorkspace";
 import { downloadTextFile } from "@/lib/diagramFormats";
-import { loadSceneInto, serializeScene } from "@/lib/fileIO";
+import { isEditing, loadSceneInto, serializeScene, syncSceneInto } from "@/lib/fileIO";
+import { mergeScenes } from "@/lib/sceneMerge";
+import { onOtherTab } from "@/lib/tabs";
 import type { Notify } from "./Toasts";
 
 export type SaveState = { kind: "loading" | "saving" | "saved" | "error"; at?: number };
 
 const AUTOSAVE_MS = 300;
+/** How often to look again when another tab's change arrives while a shape is being drawn. */
+const RETRY_MS = 400;
+const localDay = () => new Date().toLocaleDateString("en-CA");
 const fallbackKey = (id: string) => `forgeboard-backup-${id}`;
 /** Set while the app is open; cleared when the page is hidden cleanly. Still set on load = the last tab crashed. */
 const SESSION_KEY = "forgeboard-session-open";
@@ -30,7 +35,13 @@ export function useBoards(api: ExcalidrawImperativeAPI | null, notify: Notify) {
   const activeIdRef = useRef("");
   const ready = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** The board as this editor last wrote it: anything else on the canvas is unsaved. */
   const lastSaved = useRef("");
+  /** The board as it was last seen in storage. If storage holds something else, another tab changed it. */
+  const stored = useRef("");
+  const markSaved = useCallback((scene: string) => { lastSaved.current = scene; stored.current = scene; }, []);
+  /** Saves run one after another, so two never compare with the same starting point. */
+  const queue = useRef<Promise<void>>(Promise.resolve());
   const notifyRef = useRef(notify);
   useEffect(() => { notifyRef.current = notify; }, [notify]);
   /** While paused (presenting with a build), changes are display-only and never saved. */
@@ -55,7 +66,7 @@ export function useBoards(api: ExcalidrawImperativeAPI | null, notify: Notify) {
       setBoards(saved);
       setActive(activeBoardId);
       const board = saved.find((entry) => entry.id === activeBoardId);
-      lastSaved.current = board?.scene ?? "";
+      markSaved(board?.scene ?? "");
       // Crash recovery: the localStorage copy is written before IndexedDB, so after a crash
       // it can hold the last changes that never reached IndexedDB.
       let crashed = false;
@@ -70,7 +81,7 @@ export function useBoards(api: ExcalidrawImperativeAPI | null, notify: Notify) {
       setSaveState({ kind: "saved", at: board?.updatedAt });
       if (recovered && board) {
         const keep = (scene: string) => {
-          lastSaved.current = scene;
+          markSaved(scene);
           void saveLocalBoard({ ...board, scene, updatedAt: Date.now() }).then((stored) => setBoards((current) => current.map((entry) => (entry.id === stored.id ? stored : entry))));
         };
         keep(recovered);
@@ -87,23 +98,29 @@ export function useBoards(api: ExcalidrawImperativeAPI | null, notify: Notify) {
       notify("Browser storage is unavailable. Export a backup to keep your work.");
     });
     return () => { cancelled = true; };
-  }, [api, notify, setActive, setBoards]);
+  }, [api, markSaved, notify, setActive, setBoards]);
 
-  const persist = useCallback(async () => {
+  const save = useCallback(async () => {
     if (!api || !ready.current || paused.current) return;
-    const scene = serializeScene(api);
+    let scene = serializeScene(api);
     const id = activeIdRef.current;
     if (scene === lastSaved.current) {
       setSaveState((current) => (current.kind === "saving" ? { kind: "saved", at: Date.now() } : current));
       return;
     }
     const previous = boardsRef.current.find((board) => board.id === id);
-    const board: LocalBoard = { ...previous, id, name: previous?.name ?? "Untitled board", scene, updatedAt: Date.now() };
     try {
+      const now = await getLocalBoard(id);
+      if (now && now.scene !== stored.current) {
+        // Another tab saved this board since: keep both sets of changes.
+        syncSceneInto(api, mergeScenes(stored.current, scene, now.scene));
+        scene = serializeScene(api);
+      }
+      const board: LocalBoard = { ...previous, ...now, id, name: now?.name ?? previous?.name ?? "Untitled board", scene, updatedAt: Date.now() };
       try { localStorage.setItem(fallbackKey(id), scene); } catch { /* IndexedDB is the primary store. */ }
       const saved = await saveLocalBoard(board);
-      lastSaved.current = scene;
-      setBoards((current) => current.map((entry) => (entry.id === id ? saved : entry)));
+      markSaved(scene);
+      setBoards((current) => (current.some((entry) => entry.id === id) ? current.map((entry) => (entry.id === id ? saved : entry)) : [saved, ...current]));
       setSaveState({ kind: "saved", at: saved.updatedAt });
     } catch (error) {
       setSaveState({ kind: "error" });
@@ -112,7 +129,8 @@ export function useBoards(api: ExcalidrawImperativeAPI | null, notify: Notify) {
         ? "Browser storage is full, so this change wasn't saved. Export a backup, then delete old boards or versions."
         : "Couldn't save this board. Keep the tab open and export a backup.", { tone: "error", id: "save-error" });
     }
-  }, [api, setBoards]);
+  }, [api, markSaved, setBoards]);
+  const persist = useCallback(() => (queue.current = queue.current.then(save, save)), [save]);
 
   /** Call on every editor change; saves after a short pause. */
   const scheduleSave = useCallback(() => {
@@ -125,6 +143,42 @@ export function useBoards(api: ExcalidrawImperativeAPI | null, notify: Notify) {
     if (timer.current) clearTimeout(timer.current);
     await persist();
   }, [persist]);
+
+  // Another tab changed something: read it back, and bring it into the open board.
+  useEffect(() => {
+    if (!api) return;
+    let retry = 0;
+    let stopped = false;
+    const refresh = async () => {
+      window.clearTimeout(retry);
+      if (!ready.current || paused.current || isEditing(api)) { retry = window.setTimeout(() => void refresh(), RETRY_MS); return; }
+      const next = await listLocalBoards().catch(() => []);
+      if (stopped || !next.length) return;
+      const id = activeIdRef.current;
+      const mine = boardsRef.current.find((board) => board.id === id);
+      const theirs = next.find((board) => board.id === id);
+      const unsaved = serializeScene(api) !== lastSaved.current;
+      if (!theirs && mine) {
+        // Deleted over there. Unsaved work here keeps it; otherwise move to another board.
+        if (unsaved) { setBoards([mine, ...next]); await persist(); return; }
+        setBoards(next);
+        setActive(next[0].id);
+        markSaved(next[0].scene);
+        loadSceneInto(api, next[0].scene);
+        notifyRef.current(`“${mine.name}” was deleted in another tab.`);
+        return;
+      }
+      setBoards(next);
+      if (!theirs || theirs.scene === stored.current) return;
+      if (unsaved) { await persist(); return; }
+      syncSceneInto(api, theirs.scene);
+      stored.current = theirs.scene;
+      lastSaved.current = serializeScene(api);
+      setSaveState({ kind: "saved", at: theirs.updatedAt });
+    };
+    const off = onOtherTab((change) => { if (change === "boards") void refresh(); });
+    return () => { stopped = true; window.clearTimeout(retry); off(); };
+  }, [api, markSaved, persist, setActive, setBoards]);
 
   /** Stops (or resumes) saving. Resuming does not save by itself. */
   const pause = useCallback((on: boolean) => {
@@ -152,13 +206,13 @@ export function useBoards(api: ExcalidrawImperativeAPI | null, notify: Notify) {
   const open = useCallback(async (id: string) => {
     if (!api || id === activeIdRef.current) return;
     await flush();
-    const board = boardsRef.current.find((entry) => entry.id === id);
+    const board = (await getLocalBoard(id).catch(() => undefined)) ?? boardsRef.current.find((entry) => entry.id === id);
     if (!board) return;
     setActive(id);
-    lastSaved.current = board.scene;
+    markSaved(board.scene);
     loadSceneInto(api, board.scene);
     setSaveState({ kind: "saved", at: board.updatedAt });
-  }, [api, flush, setActive]);
+  }, [api, flush, markSaved, setActive]);
 
   const create = useCallback(async (name?: string) => {
     if (!api) return;
@@ -167,10 +221,10 @@ export function useBoards(api: ExcalidrawImperativeAPI | null, notify: Notify) {
     await saveLocalBoard(board);
     setBoards((current) => [board, ...current]);
     setActive(board.id);
-    lastSaved.current = "";
+    markSaved("");
     loadSceneInto(api, "");
     setSaveState({ kind: "saved", at: board.updatedAt });
-  }, [api, flush, setActive, setBoards]);
+  }, [api, flush, markSaved, setActive, setBoards]);
 
   const rename = useCallback(async (id: string, name: string) => {
     const existing = boardsRef.current.find((board) => board.id === id);
@@ -191,13 +245,37 @@ export function useBoards(api: ExcalidrawImperativeAPI | null, notify: Notify) {
     notify(`Duplicated “${original.name}”`);
   }, [flush, notify, setBoards]);
 
+  /** Puts deleted boards back exactly as they were, and opens the one that was open. */
+  const putBack = useCallback(async (deleted: LocalBoard[], activate?: string) => {
+    for (const board of deleted) await saveLocalBoard(board);
+    setBoards((current) => [...deleted, ...current.filter((board) => !deleted.some((entry) => entry.id === board.id))].sort((a, b) => b.updatedAt - a.updatedAt));
+    if (activate) await open(activate);
+  }, [open, setBoards]);
+
   const remove = useCallback(async (id: string) => {
-    const remaining = boardsRef.current.filter((board) => board.id !== id);
-    if (!remaining.length) return;
-    if (activeIdRef.current === id) await open(remaining[0].id);
+    if (id === activeIdRef.current) await flush();
+    const board = (await getLocalBoard(id).catch(() => undefined)) ?? boardsRef.current.find((entry) => entry.id === id);
+    const remaining = boardsRef.current.filter((entry) => entry.id !== id);
+    if (!board || !remaining.length) return;
+    const wasOpen = activeIdRef.current === id;
+    if (wasOpen) await open(remaining[0].id);
     await removeLocalBoard(id);
     setBoards(remaining);
-  }, [open, setBoards]);
+    notify(`Deleted “${board.name}”`, { duration: 0, action: { label: "Undo", run: () => void putBack([board], wasOpen ? id : undefined) } });
+  }, [flush, notify, open, putBack, setBoards]);
+
+  /** Deletes every board and starts with an empty one. */
+  const removeAll = useCallback(async () => {
+    if (!api) return;
+    await flush();
+    const deleted = await listLocalBoards();
+    const wasOpen = activeIdRef.current;
+    await create("My first board");
+    const fresh = activeIdRef.current;
+    for (const board of deleted) await removeLocalBoard(board.id);
+    setBoards((current) => current.filter((board) => board.id === fresh));
+    notify(`Deleted ${deleted.length} board${deleted.length === 1 ? "" : "s"}`, { duration: 0, action: { label: "Undo", run: () => void putBack(deleted, wasOpen) } });
+  }, [api, create, flush, notify, putBack, setBoards]);
 
   /** Saves the current board as a named version. */
   const saveVersion = useCallback(async (name: string) => {
@@ -223,17 +301,24 @@ export function useBoards(api: ExcalidrawImperativeAPI | null, notify: Notify) {
       : board.snapshots ?? [];
     const saved = await saveLocalBoard({ ...board, scene: snapshot.scene, updatedAt: now, snapshots, snapshotAt: now });
     setBoards((current) => current.map((entry) => (entry.id === board.id ? saved : entry)));
-    lastSaved.current = snapshot.scene;
+    markSaved(snapshot.scene);
     loadSceneInto(api, snapshot.scene, false);
     notify(`Restored ${snapshot.name ? `“${snapshot.name}”` : `the version from ${new Date(snapshot.updatedAt).toLocaleString()}`}`);
-  }, [api, flush, notify, setBoards]);
+  }, [api, flush, markSaved, notify, setBoards]);
 
   const deleteVersion = useCallback(async (updatedAt: number) => {
-    const board = boardsRef.current.find((entry) => entry.id === activeIdRef.current);
-    if (!board) return;
-    const saved = await saveLocalBoard({ ...board, snapshots: (board.snapshots ?? []).filter((entry) => entry.updatedAt !== updatedAt) });
-    setBoards((current) => current.map((entry) => (entry.id === board.id ? saved : entry)));
-  }, [setBoards]);
+    const id = activeIdRef.current;
+    const change = async (edit: (versions: NonNullable<LocalBoard["snapshots"]>) => NonNullable<LocalBoard["snapshots"]>) => {
+      const board = boardsRef.current.find((entry) => entry.id === id);
+      if (!board) return;
+      const saved = await saveLocalBoard({ ...board, snapshots: edit(board.snapshots ?? []) });
+      setBoards((current) => current.map((entry) => (entry.id === id ? saved : entry)));
+    };
+    const version = boardsRef.current.find((entry) => entry.id === id)?.snapshots?.find((entry) => entry.updatedAt === updatedAt);
+    if (!version) return;
+    await change((versions) => versions.filter((entry) => entry.updatedAt !== updatedAt));
+    notify(`Deleted ${version.name ? `“${version.name}”` : "an automatic version"}`, { action: { label: "Undo", run: () => void change((versions) => pruneSnapshots([...versions, version])) } });
+  }, [notify, setBoards]);
 
   const setTags = useCallback(async (id: string, tags: string[]) => {
     const board = boardsRef.current.find((entry) => entry.id === id);
@@ -247,7 +332,7 @@ export function useBoards(api: ExcalidrawImperativeAPI | null, notify: Notify) {
     try {
       await flush();
       const backup = await exportLocalWorkspaceBackup();
-      downloadTextFile(`promptuary-draw-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(backup, null, 2), "application/json");
+      downloadTextFile(`promptuary-draw-backup-${localDay()}.json`, JSON.stringify(backup, null, 2), "application/json");
       try { localStorage.setItem(LAST_BACKUP_KEY, String(Date.now())); } catch { /* reminder only */ }
       const icons = backup.myIcons?.length ?? 0;
       notify(`Backup downloaded (${backup.boards.length} board${backup.boards.length === 1 ? "" : "s"}${icons ? `, ${icons} icon${icons === 1 ? "" : "s"}` : ""})`, { tone: "success" });
@@ -264,18 +349,18 @@ export function useBoards(api: ExcalidrawImperativeAPI | null, notify: Notify) {
       setBoards(imported.boards);
       setActive(imported.activeBoardId);
       const board = imported.boards.find((entry) => entry.id === imported.activeBoardId);
-      lastSaved.current = board?.scene ?? "";
+      markSaved(board?.scene ?? "");
       loadSceneInto(api, board?.scene ?? "");
       notify(`Restored ${imported.addedCount} board${imported.addedCount === 1 ? "" : "s"}${imported.iconCount ? ` and ${imported.iconCount} icon${imported.iconCount === 1 ? "" : "s"}` : ""} from backup`, { tone: "success" });
     } catch (error) {
       notify(error instanceof Error ? error.message : "Couldn't read this backup.", { tone: "error" });
     }
-  }, [api, flush, notify, setActive, setBoards]);
+  }, [api, flush, markSaved, notify, setActive, setBoards]);
 
   const activeBoard = boards.find((board) => board.id === activeId);
 
   return {
-    boards, activeBoard, saveState, scheduleSave, open, create, rename, duplicate, remove,
+    boards, activeBoard, saveState, scheduleSave, open, create, rename, duplicate, remove, removeAll,
     saveVersion, restoreVersion, deleteVersion, setTags, exportBackup, importBackup, flush, pause,
   };
 }

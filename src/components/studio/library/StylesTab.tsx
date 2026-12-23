@@ -3,15 +3,16 @@
 // Styles: board kits, shape and connector styles, cloud palettes, text styles, and your own styles.
 // Sections lead with what the selection can use: connectors for an arrow, shape styles for a shape.
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Download, Trash2, Upload } from "@/icons";
 import { STYLE_PRESETS } from "@/lib/stylePresets";
 import type { StylePreset } from "@/lib/stylePresets";
 import { BOARD_KITS, TEXT_STYLES } from "@/lib/styleKits";
 import type { BoardKit, TextStyle } from "@/lib/styleKits";
-import { exportCustomStyles, mergeCustomStyles, parseCustomStyles, readCustomStyles, writeCustomStyles } from "@/lib/customStyles";
+import { CUSTOM_STYLES_KEY, exportCustomStyles, mergeCustomStyles, parseCustomStyles, readCustomStyles, writeCustomStyles } from "@/lib/customStyles";
 import type { CustomStyles } from "@/lib/customStyles";
 import type { SelectionKind } from "../useCanvasView";
+import { useNotify } from "../Toasts";
 import { Button } from "../ui";
 import { Empty, Section, StyleTile, matches } from "./parts";
 import styles from "../LibraryPanel.module.css";
@@ -44,6 +45,19 @@ export function StylesTab({ query, needle, selectionKind, styleMatches, actions 
   const [status, setStatus] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
   const setCustom = (next: CustomStyles) => { setCustomState(next); writeCustomStyles(next); };
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => { if (event.key === CUSTOM_STYLES_KEY) setCustomState(readCustomStyles()); };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+  const notify = useNotify();
+  const removeStyle = (kind: "presets" | "kits", id: string) => {
+    const removed = custom[kind].find((entry) => entry.id === id);
+    if (!removed) return;
+    setCustom({ ...custom, [kind]: custom[kind].filter((entry) => entry.id !== id) });
+    const back: CustomStyles = { presets: [], kits: [], [kind]: [removed] };
+    notify(`Removed “${removed.name}”`, { action: { label: "Undo", run: () => setCustom(mergeCustomStyles(readCustomStyles(), back)) } });
+  };
 
   const kits = BOARD_KITS.filter((kit) => matches(needle, kit.name, kit.description, "kit theme"));
   const texts = TEXT_STYLES.filter((style) => matches(needle, style.name, "text font"));
@@ -94,7 +108,7 @@ export function StylesTab({ query, needle, selectionKind, styleMatches, actions 
           {[...myKits, ...kits].map((kit) => (
             <div key={kit.id} className={styles.mine}>
               <KitTile kit={kit} onPreview={actions.onPreviewKit} onApply={() => actions.onApplyKit(kit)} />
-              {myKits.includes(kit) && <button type="button" className={styles.mineRemove} aria-label={`Remove ${kit.name}`} onClick={() => setCustom({ ...custom, kits: custom.kits.filter((entry) => entry.id !== kit.id) })}><Trash2 size={11} /></button>}
+              {myKits.includes(kit) && <button type="button" className={styles.mineRemove} aria-label={`Remove ${kit.name}`} onClick={() => removeStyle("kits", kit.id)}><Trash2 size={11} /></button>}
             </div>
           ))}
         </div>
@@ -131,8 +145,8 @@ export function StylesTab({ query, needle, selectionKind, styleMatches, actions 
             onChange={(event) => { void importFile(event.target.files?.[0]); event.target.value = ""; }} />
         </div>
         <p className={styles.hint} role="status">{status}</p>
-        {myPresets.length > 0 && presetGrid("shape", myPresets.filter((preset) => preset.group === "shape"), (id) => setCustom({ ...custom, presets: custom.presets.filter((entry) => entry.id !== id) }))}
-        {myPresets.some((preset) => preset.group === "connector") && presetGrid("connector", myPresets.filter((preset) => preset.group === "connector"), (id) => setCustom({ ...custom, presets: custom.presets.filter((entry) => entry.id !== id) }))}
+        {myPresets.length > 0 && presetGrid("shape", myPresets.filter((preset) => preset.group === "shape"), (id) => removeStyle("presets", id))}
+        {myPresets.some((preset) => preset.group === "connector") && presetGrid("connector", myPresets.filter((preset) => preset.group === "connector"), (id) => removeStyle("presets", id))}
       </Section>
     ),
   };

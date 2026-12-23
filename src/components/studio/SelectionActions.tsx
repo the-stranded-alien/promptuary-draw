@@ -38,7 +38,7 @@ const TIPS: Record<Kind["kind"], string> = {
   shape: "Tip: click a + handle to add a connected shape on that side.",
   multiple: "Tip: Tidy lays out the selection, and Wrap draws a boundary around it.",
   frame: "Tip: frames are slides. Reorder them in More → Frames, or present from this one.",
-  "generic-icon": "Tip: outline icons can take any color from this toolbar.",
+  "generic-icon": "Tip: outline icons can take any colour from this toolbar.",
   arrows: "Tip: Flow animates an arrow. Turn on View → Play animations to preview it, or present.",
 };
 const TIPS_KEY = "forgeboard-tips-seen";
@@ -184,8 +184,8 @@ export function SelectionActions({ api, insertStyle, notify, undoAction, onPrese
             <MenuLabel>Direction</MenuLabel>
             {FLOW_DIRECTIONS.map((entry) => option(entry.label, (currentFlow?.direction ?? "") === entry.id, entry.id, (direction) => applyFlow({ direction })))}
             <MenuSeparator />
-            <MenuLabel>Color</MenuLabel>
-            {option("Arrow's own color", currentFlow?.color === "own", "own", (color) => applyFlow({ color }))}
+            <MenuLabel>Colour</MenuLabel>
+            {option("Arrow's own colour", currentFlow?.color === "own", "own", (color) => applyFlow({ color }))}
             {option("Accent", currentFlow?.color === "accent", "accent", (color) => applyFlow({ color }))}
             <MenuSeparator />
             <MenuItem onSelect={() => applyFlow(null)} disabled={!currentFlow}>No flow</MenuItem>
@@ -193,9 +193,9 @@ export function SelectionActions({ api, insertStyle, notify, undoAction, onPrese
         )}
         {anchor.kind === "generic-icon" && (
           <>
-            <span className={own.colorLabel}>Color</span>
+            <span className={own.colorLabel}>Colour</span>
             {ICON_COLORS.map(([name, color]) => (
-              <button key={color} type="button" className={own.swatch} style={{ background: color }} data-tooltip={name} aria-label={`Color the icon ${name.toLowerCase()}`}
+              <button key={color} type="button" className={own.swatch} style={{ background: color }} data-tooltip={name} aria-label={`Colour the icon ${name.toLowerCase()}`}
                 aria-pressed={((anchor.element.customData as { iconColor?: string } | undefined)?.iconColor ?? "#343a40") === color}
                 onClick={() => void recolorGenericIcon(api, anchor.element.id, color)} />
             ))}

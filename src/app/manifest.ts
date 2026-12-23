@@ -6,12 +6,12 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Promptuary Draw",
     short_name: "Draw",
-    description: "A browser-only studio for cloud and system architecture diagrams. Works offline.",
+    description: "Architecture diagrams in your browser. Private, free, and works offline.",
     start_url: "/",
     scope: "/",
     display: "standalone",
-    background_color: "#f4f3fa",
-    theme_color: "#d41a75",
+    background_color: "#ffffff",
+    theme_color: "#ffffff",
     categories: ["productivity", "developer", "graphics"],
     icons: [
       { src: "/app-icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },

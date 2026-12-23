@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef } from "react";
 import type { ReactNode } from "react";
 import {
   ArrowLeftRight, Boxes, FileStack, History, LayoutGrid, ListChecks, Paintbrush, Presentation, ClipboardCopy, Download, FileCode2, FileImage, FileInput, FilePlus2, Grid3x3, LayoutTemplate, Library,
-  Frame, LifeBuoy, ListOrdered, Magnet, MessageSquareQuote, Search, StickyNote, Tag, Maximize, Focus, Monitor, PanelLeft, Palette, PenTool, Settings as SettingsIcon, ShieldCheck, Sparkles, Trash2, Video, Wind, Workflow,
+  Frame, LifeBuoy, ListOrdered, Magnet, MessageSquareQuote, Network, Search, StickyNote, Tag, Maximize, Focus, Monitor, PanelLeft, Palette, PenTool, Settings as SettingsIcon, ShieldCheck, Sparkles, Trash2, Video, Wind, Workflow,
 } from "@/icons";
 import { LAYOUT_MODES } from "@/lib/autoLayout";
 import { NOTE_COLORS } from "@/lib/notes";
@@ -20,12 +20,14 @@ import type { DragPayload } from "@/lib/canvas";
 import { ALL_CLOUD_ICONS, PROVIDERS, providerInfo } from "@/lib/cloudIcons";
 import type { ExportFormat } from "@/lib/fileIO";
 import type { LocalBoard } from "@/lib/localWorkspace";
+import { MOD_PREFIX as mod } from "@/lib/platform";
 import { ACCENTS, THEMES } from "@/lib/preferences";
 import type { Provider, Settings } from "@/lib/preferences";
 import { STARTER_TEMPLATES } from "@/lib/starterTemplates";
 import type { ViewChange, ViewState, ZoomMode } from "./useCanvasView";
 import type { LibraryTab } from "./LibraryPanel";
-import type { SettingsTab } from "./SettingsDialog";
+import { SECTIONS } from "./sections";
+import type { SettingsTab } from "./sections";
 import type { BoardPanel } from "./ToolPanels";
 
 export type CommandGroup = "Suggested" | "Actions" | "Boards" | "Icons" | "Templates" | "Appearance";
@@ -44,7 +46,6 @@ export type Command = {
   run: () => void;
 };
 
-const mod = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl+";
 
 type Options = {
   open: boolean;
@@ -141,16 +142,16 @@ export function useCommands(options: Options): Command[] {
       { id: "browse-icons", group: "Actions", label: "Browse cloud icons", keywords: "library aws azure gcp", shortcut: "/", icon: <Library size={16} />, run: () => o.onOpenLibrary("cloud"), suggested: true },
       ...GENERATORS.map((generator) => ({
         id: `generate-${generator.id}`, group: "Actions" as const, label: generator.id === "text" ? "Text to diagram" : `Generate ${generator.label.toLowerCase()}`,
-        keywords: `generate create ${generator.keywords}`, icon: <Sparkles size={16} />, run: () => o.onGenerate(generator.id), ...(generator.id === "text" ? { suggested: true } : {}),
+        keywords: `generate create ${generator.keywords}`, icon: <Network size={16} />, run: () => o.onGenerate(generator.id), ...(generator.id === "text" ? { suggested: true } : {}),
       })),
       { id: "browse-templates", group: "Actions", label: "Browse templates", keywords: "starter layout diagram gallery flowchart sequence erd c4", icon: <LayoutTemplate size={16} />, run: o.onOpenTemplates },
-      { id: "browse-styles", group: "Actions", label: "Browse style presets", keywords: "colors palette preset connector", icon: <PenTool size={16} />, run: () => o.onOpenLibrary("styles") },
+      { id: "browse-styles", group: "Actions", label: "Browse style presets", keywords: "colour color palette preset connector", icon: <PenTool size={16} />, run: () => o.onOpenLibrary("styles") },
       { id: "focus-mode", group: "Actions", label: "Focus mode", keywords: "zen distraction free hide chrome header library", shortcut: `${mod}.`, icon: <Focus size={16} />, run: o.onToggleFocus },
       { id: "toggle-library", group: "Actions", label: "Show or hide the library", shortcut: `${mod}\\`, icon: <PanelLeft size={16} />, run: o.onToggleLibrary },
       { id: "export-png", group: "Actions", label: "Export as PNG…", keywords: "download image transparent 2x 4x scale frame selection", icon: <FileImage size={16} />, run: () => o.onExport("png") },
       { id: "export-frames", group: "Actions", label: "Export frames as PDF or ZIP", keywords: "pdf zip slides pages frames title block legend", icon: <FileStack size={16} />, run: o.onExportFrames },
       { id: "present", group: "Actions", label: "Present", keywords: "slides presentation fullscreen frames laser slideshow", icon: <Presentation size={16} />, run: o.onPresent, suggested: true },
-      ...LAYOUT_MODES.map((mode) => ({ id: `tidy-${mode.value}`, group: "Actions" as const, label: `Auto-layout: ${mode.label.toLowerCase()}`, keywords: "tidy arrange layout organize elk graph clean up", icon: <Workflow size={16} />, run: () => o.onTidy(mode.value) })),
+      ...LAYOUT_MODES.map((mode) => ({ id: `tidy-${mode.value}`, group: "Actions" as const, label: `Auto-layout: ${mode.label.toLowerCase()}`, keywords: "tidy arrange layout organise organize elk graph clean up", icon: <Workflow size={16} />, run: () => o.onTidy(mode.value) })),
       { id: "step-badge", group: "Actions", label: "Add numbered step", keywords: "badge number step order sequence", icon: <ListOrdered size={16} />, run: o.onAddStep },
       { id: "renumber-steps", group: "Actions", label: "Renumber steps", keywords: "badge number step order fix", icon: <ListOrdered size={16} />, run: o.onRenumberSteps },
       { id: "legend", group: "Actions", label: "Insert legend", keywords: "key legend icons connectors explain", icon: <ListChecks size={16} />, run: o.onInsertLegend },
@@ -173,28 +174,29 @@ export function useCommands(options: Options): Command[] {
         hint: "Selection, or the whole board", run: () => o.onSwapProvider(provider.id),
       })),
       { id: "restyle", group: "Actions", label: `Apply ${settings.canvasStyle === "sketch" ? "Sketch" : "Precise"} style to this board`, keywords: "restyle canvas style font roughness arrows existing", icon: <Paintbrush size={16} />, run: o.onRestyleBoard },
-      { id: "find", group: "Actions", label: "Find and replace", keywords: "search rename text labels replace all", shortcut: "⌘F", icon: <Search size={16} />, run: () => o.onOpenPanel("find") },
+      { id: "find", group: "Actions", label: "Find and replace", keywords: "search rename text labels replace all", shortcut: `${mod}F`, icon: <Search size={16} />, run: () => o.onOpenPanel("find") },
       { id: "play", group: "Actions", label: playing ? "Stop animations" : "Play animations", keywords: "animate flow connectors moving dots dashes preview motion", icon: <Wind size={16} />, run: () => o.onTogglePlay() },
       { id: "build", group: "Actions", label: "Step-by-step build", keywords: "animate reveal order steps build presentation sequence", icon: <ListOrdered size={16} />, run: () => o.onOpenPanel("build") },
-      { id: "help", group: "Actions", label: "Help and shortcuts", keywords: "guide getting started keyboard shortcuts import export animation license what's new", icon: <LifeBuoy size={16} />, run: () => o.onOpenPanel("help"), suggested: true },
+      { id: "help", group: "Actions", label: "Help and shortcuts", keywords: "guide getting started keyboard shortcuts import export animation licence license what's new", icon: <LifeBuoy size={16} />, shortcut: "?", run: () => o.onOpenPanel("help"), suggested: true },
       { id: "frames", group: "Actions", label: "Frames", keywords: "frame navigator slides order reorder rename presentation", icon: <Frame size={16} />, run: () => o.onOpenPanel("frames") },
       ...NOTE_COLORS.map((color) => ({ id: `sticky-${color.id}`, group: "Actions" as const, label: `Add sticky note (${color.label.toLowerCase()})`, keywords: "sticky note post-it comment annotation", icon: <StickyNote size={16} />, run: () => o.onSticky(color.id) })),
       { id: "callout", group: "Actions", label: "Add callout to selection", keywords: "callout annotation pointer comment explain", icon: <MessageSquareQuote size={16} />, run: o.onCallout },
       { id: "tag", group: "Actions", label: "Add tag", keywords: "tag chip label pill badge", icon: <Tag size={16} />, run: o.onTag },
       { id: "review", group: "Actions", label: "Run architecture review", keywords: "check lint hygiene overlap dangling arrows grid icon size tidy", icon: <ShieldCheck size={16} />, run: () => o.onOpenPanel("review"), suggested: true },
-      { id: "ai", group: "Actions", label: "Draft with on-device AI", keywords: "generate", icon: <Sparkles size={16} />, run: () => o.onOpenPanel("ai") },
+      ...(settings.hideAi ? [] : [{ id: "ai", group: "Actions" as const, label: "Draft with on-device AI", keywords: "generate", icon: <Sparkles size={16} style={{ color: "var(--fb-ai)" }} />, run: () => o.onOpenPanel("ai") }]),
       { id: "settings", group: "Actions", label: "Open settings", shortcut: `${mod},`, icon: <SettingsIcon size={16} />, run: () => o.onOpenSettings() },
+      ...SECTIONS.map((section): Command => ({ id: `settings-${section.id}`, group: "Actions", label: `Settings: ${section.label}`, keywords: section.keywords, icon: <SettingsIcon size={16} />, run: () => o.onOpenSettings(section.id) })),
       { id: "clear", group: "Actions", label: "Clear board…", keywords: "delete everything", icon: <Trash2 size={16} />, run: o.onClearBoard },
     ];
     const appearance: Command[] = [
       ...THEMES.map((theme): Command => ({
-        id: `theme-${theme.id}`, group: "Appearance", label: `Theme: ${theme.label}`, keywords: "color mode dark light",
+        id: `theme-${theme.id}`, group: "Appearance", label: `Theme: ${theme.label}`, keywords: "colour color mode dark light",
         hint: settings.theme === theme.id ? "Current" : undefined,
         icon: theme.id === "system" ? <Monitor size={16} /> : <span className="cmd-swatch" style={{ background: `linear-gradient(135deg, ${theme.swatch[0]} 50%, ${theme.swatch[1]} 50%)`, borderColor: theme.swatch[2] }} />,
         run: () => o.updateSettings({ theme: theme.id }),
       })),
       ...ACCENTS.map((accent): Command => ({
-        id: `accent-${accent.id}`, group: "Appearance", label: `Accent: ${accent.label}`, keywords: "color",
+        id: `accent-${accent.id}`, group: "Appearance", label: `Accent: ${accent.label}`, keywords: "colour color",
         hint: settings.accent === accent.id ? "Current" : undefined,
         icon: <span className="cmd-swatch" style={{ background: `linear-gradient(135deg, ${accent.color}, ${accent.color2})` }} />,
         run: () => o.updateSettings({ accent: accent.id }),

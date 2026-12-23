@@ -43,7 +43,7 @@ export type IconPack = {
 export const ICON_PACKS: IconPack[] = [
   {
     id: "tech", label: "Tech logos", description: "Databases, AI labs and APIs, data, observability, DevOps, languages, and SaaS.",
-    source: "Merged from the CNCF artwork repository, devicon, tech-stack-icons, developer-icons, and Simple Icons, one logo per brand; labeled placeholders where no logo can be bundled",
+    source: "Merged from the CNCF artwork repository, devicon, tech-stack-icons, developer-icons, and Simple Icons, one logo per brand; labelled placeholders where no logo can be bundled",
     license: "Per logo (MIT, CC0, CC-BY, Apache-2.0, or the Linux Foundation trademark guidelines), listed in the third-party notices",
     terms: "All logos are trademarks of their respective owners. Their use here identifies the product and implies no endorsement. Some owners publish brand guidelines; follow them when you share diagrams.",
     categories: [
@@ -63,7 +63,7 @@ export const ICON_PACKS: IconPack[] = [
     id: "generic", label: "Generic", description: "About 1,400 concepts: people, devices, network, security, data, development, commerce, places, and more.",
     source: "Lucide icons (lucide.dev)",
     license: "ISC",
-    terms: "Free to use and modify, with the license notice kept.",
+    terms: "Free to use and modify, with the licence notice kept.",
     categories: ["People", "Devices", "System", "Network", "Security", "Data", "Development", "AI & science", "Content", "Communication", "Status", "Commerce",
       "Time", "Places", "Logistics", "Media", "Tools", "Health & education", "Weather"].map((value) => ({ value, label: value })),
   },

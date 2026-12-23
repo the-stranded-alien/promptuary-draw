@@ -89,10 +89,10 @@ export function PinnedStrip({ tab, favorites, recents, savedShapes, onInsert, on
   }, [favorites, packIcons, recents, savedShapes, tab]);
 
   if (!pins.length) return null;
-  const hasFavorites = pins.some((pin) => pin.favorite);
+  const hasFavourites = pins.some((pin) => pin.favorite);
   return (
-    <section className={styles.pinned} aria-label="Favorites and recent">
-      <h3 className={styles.pinnedHead}>{hasFavorites ? (pins.every((pin) => pin.favorite) ? "Favorites" : "Favorites and recent") : "Recent"}</h3>
+    <section className={styles.pinned} aria-label="Favourites and recent">
+      <h3 className={styles.pinnedHead}>{hasFavourites ? (pins.every((pin) => pin.favorite) ? "Favourites" : "Favourites and recent") : "Recent"}</h3>
       <div className={styles.pinnedRow}>
         {pins.map((pin) => (
           <button

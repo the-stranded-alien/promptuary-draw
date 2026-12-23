@@ -1,6 +1,8 @@
 // "My icons": SVG and image files people add themselves, stored on this device in IndexedDB.
 // They load as the "mine" icon pack, so search, favorites, recents, and insert work as for any pack.
 
+import { tellOtherTabs } from "@/lib/tabs";
+
 export type MyIcon = { id: string; name: string; src: string; added: number };
 
 const DB_NAME = "forgeboard-my-icons";
@@ -9,6 +11,12 @@ export const MY_ICONS_EVENT = "forgeboard-my-icons";
 /** Larger files are usually photos or exports with embedded bitmaps; they make boards heavy. */
 export const MAX_ICON_BYTES = 512 * 1024;
 export const ACCEPTED_TYPES = ["image/svg+xml", "image/png", "image/jpeg", "image/webp", "image/gif"];
+
+/** Refreshes the library here and in other open tabs. */
+function changed() {
+  window.dispatchEvent(new Event(MY_ICONS_EVENT));
+  tellOtherTabs("my-icons");
+}
 
 function open(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -58,20 +66,23 @@ export async function addMyIcons(files: File[]): Promise<{ added: MyIcon[]; skip
     added.push({ id: `mine:${crypto.randomUUID()}`, name: nameFromFile(file.name), src, added: Date.now() + added.length });
   }
   if (added.length) await run("readwrite", (store) => { for (const icon of added) store.put(icon); });
-  window.dispatchEvent(new Event(MY_ICONS_EVENT));
+  changed();
   return { added, skipped };
 }
 
-export async function removeMyIcon(id: string) {
+/** Removes an icon and returns it, for Undo. */
+export async function removeMyIcon(id: string): Promise<MyIcon | undefined> {
+  const icon = (await listMyIcons()).find((entry) => entry.id === id);
   await run("readwrite", (store) => store.delete(id));
-  window.dispatchEvent(new Event(MY_ICONS_EVENT));
+  changed();
+  return icon;
 }
 
 export async function renameMyIcon(id: string, name: string) {
   const icon = (await listMyIcons()).find((entry) => entry.id === id);
   if (!icon || !name.trim()) return;
   await run("readwrite", (store) => store.put({ ...icon, name: name.trim() }));
-  window.dispatchEvent(new Event(MY_ICONS_EVENT));
+  changed();
 }
 
 /** Valid icons from a backup: an id, a name, and an image data URL within the size limit. */
@@ -92,6 +103,6 @@ export async function restoreMyIcons(icons: MyIcon[]): Promise<number> {
   const existing = new Set((await listMyIcons()).map((icon) => icon.id));
   const fresh = icons.filter((icon) => !existing.has(icon.id));
   if (fresh.length) await run("readwrite", (store) => { for (const icon of fresh) store.put(icon); });
-  window.dispatchEvent(new Event(MY_ICONS_EVENT));
+  changed();
   return fresh.length;
 }

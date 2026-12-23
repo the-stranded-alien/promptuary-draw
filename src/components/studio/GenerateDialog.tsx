@@ -4,7 +4,7 @@
 // Type or paste on the left, see a live preview on the right, then insert editable elements.
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CalendarRange, GitCommitHorizontal, Network, Rows3, Sparkles, Table2, Type } from "@/icons";
+import { CalendarRange, GitCommitHorizontal, Network, Rows3, Table2, Type } from "@/icons";
 import { exportToSvg } from "@excalidraw/excalidraw";
 import type { BinaryFiles } from "@excalidraw/excalidraw/types";
 import { insertGenerated, resolveIconSources, skeletonToElements } from "@/lib/canvas";
@@ -116,7 +116,7 @@ export function GenerateDialog({ open, onOpenChange, initial, api, style, theme,
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
-      icon={<Sparkles size={16} />}
+      icon={<Network size={16} />}
       title="Generate a diagram"
       description="Write or paste text and get editable shapes and connectors."
       width={1080}

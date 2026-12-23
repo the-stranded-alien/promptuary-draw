@@ -3,7 +3,7 @@
 // Promptuary Draw's notifications: stacked toasts with a tone, an optional action (such as Undo),
 // and a busy state for long work. A separate live region announces them to screen readers.
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AlertCircle, CheckCircle2, Info, Loader2, X } from "@/icons";
 import styles from "./Toasts.module.css";
 
@@ -14,12 +14,12 @@ export type ToastOptions = {
   action?: ToastAction;
   /** Reusing an id replaces that toast, e.g. a busy toast with its result. */
   id?: string;
-  /** Milliseconds; busy toasts stay until replaced. */
+  /** Milliseconds; 0 stays until closed. Busy toasts stay until replaced. */
   duration?: number;
 };
 export type Notify = (message: string, options?: ToastOptions) => string;
 
-type Toast = { id: string; message: string; tone: ToastTone; action?: ToastAction; duration: number };
+export type Toast = { id: string; message: string; tone: ToastTone; action?: ToastAction; duration: number };
 
 const MAX_VISIBLE = 3;
 let counter = 0;
@@ -35,7 +35,7 @@ export function useToasts(announce: (message: string) => void) {
   const notify = useCallback<Notify>((message, options = {}) => {
     const id = options.id ?? `toast-${++counter}`;
     const tone = options.tone ?? "info";
-    const duration = options.duration ?? (tone === "busy" ? 0 : tone === "error" ? 6000 : options.action ? 6000 : 3500);
+    const duration = options.duration ?? (tone === "busy" ? 0 : tone === "error" ? 6000 : options.action ? 8000 : 3500);
     setToasts((list) => [...list.filter((toast) => toast.id !== id), { id, message, tone, action: options.action, duration }].slice(-MAX_VISIBLE));
     announce(message);
     return id;
@@ -43,10 +43,28 @@ export function useToasts(announce: (message: string) => void) {
   return { toasts, notify, dismiss };
 }
 
-export function Toasts({ toasts, dismiss }: { toasts: Toast[]; dismiss: (id: string) => void }) {
-  if (!toasts.length) return null;
+/** For components far from Studio, and for dialogs, which show the toasts themselves. */
+export const ToastContext = createContext<{ toasts: Toast[]; notify: Notify; dismiss: (id: string) => void }>({ toasts: [], notify: () => "", dismiss: () => undefined });
+export const useNotify = () => useContext(ToastContext).notify;
+
+// Open dialogs. While there is one, it shows the toasts instead of the page behind it.
+let openDialogs = 0;
+const dialogListeners = new Set<() => void>();
+const changeDialogs = (by: number) => { openDialogs += by; dialogListeners.forEach((listener) => listener()); };
+const subscribeDialogs = (listener: () => void) => { dialogListeners.add(listener); return () => { dialogListeners.delete(listener); }; };
+
+/** `inDialog`: nothing behind an open dialog can be reached, so each dialog has its own copy. */
+export function Toasts({ inDialog }: { inDialog?: boolean }) {
+  const { toasts, dismiss } = useContext(ToastContext);
+  const dialogOpen = useSyncExternalStore(subscribeDialogs, () => openDialogs > 0, () => false);
+  useEffect(() => {
+    if (!inDialog) return;
+    changeDialogs(1);
+    return () => changeDialogs(-1);
+  }, [inDialog]);
+  if (!toasts.length || (!inDialog && dialogOpen)) return null;
   return (
-    <section className={styles.stack} aria-label="Notifications">
+    <section className={styles.stack} data-in-dialog={inDialog || undefined} aria-label="Notifications">
       {toasts.map((toast) => <ToastCard key={toast.id} toast={toast} dismiss={dismiss} />)}
     </section>
   );
