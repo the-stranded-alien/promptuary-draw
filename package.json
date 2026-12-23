@@ -1,6 +1,6 @@
 {
   "name": "promptuary-draw",
-  "version": "1.0.0-rc.2",
+  "version": "1.0.0-rc.3",
   "private": true,
   "scripts": {
     "predev": "cp THIRD_PARTY_NOTICES.md public/third-party-notices.txt",

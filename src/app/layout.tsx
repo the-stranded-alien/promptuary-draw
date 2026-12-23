@@ -13,10 +13,11 @@ export const metadata: Metadata = {
   applicationName: "Draw",
   appleWebApp: { title: "Draw" },
   icons: { icon: { url: "/favicon.svg", type: "image/svg+xml" }, apple: "/apple-touch-icon.png" },
+  alternates: { canonical: "/" },
   openGraph: {
     siteName: "Promptuary Draw", type: "website", url: "/", title: "Promptuary Draw: architecture diagrams in your browser",
     description: "6,000 cloud and tech icons, 128 templates, animation and presenting. Private, free, and works offline.",
-    images: [{ url: "/app-icons/icon-512.png", width: 512, height: 512, alt: "The Promptuary Draw logo" }],
+    images: [{ url: "/share.png", width: 1200, height: 630, alt: "Promptuary Draw: logo and address" }],
   },
 };
 

@@ -4,6 +4,12 @@ export type Release = { version: string; date: string; title: string; notes: str
 
 export const RELEASES: Release[] = [
   {
+    version: "1.0.0-rc.3",
+    date: "2026-12-23",
+    title: "A picture for shared links",
+    notes: ["A link to Draw now shows a picture when you share it."],
+  },
+  {
     version: "1.0.0-rc.2",
     date: "2026-12-23",
     title: "Safe in two tabs, and easier to undo",

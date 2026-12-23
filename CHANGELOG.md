@@ -2,6 +2,10 @@
 
 Promptuary Draw (formerly Forgeboard) follows [semantic versioning](https://semver.org). Each release is tagged `vX.Y.Z` and deployed from `main`.
 
+## 1.0.0-rc.3 — 2026-12-23
+
+- Shared links show a picture (`share.png`, drawn by `brand/share/build.mjs` in the hub's repo). Added `sitemap.xml` and `robots.txt`.
+
 ## 1.0.0-rc.2 — 2026-12-23
 
 Draw joins the family standard: the same header, Settings, Help and promises as the other Promptuary apps.
